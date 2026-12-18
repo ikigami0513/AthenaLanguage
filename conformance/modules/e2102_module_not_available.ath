@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 10.allowed-modules
+//@ modules: std.math
+
+import std.fs  //~ ERROR E2102

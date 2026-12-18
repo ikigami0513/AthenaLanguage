@@ -1,0 +1,4 @@
+kind = "compile-fail"
+spec = ["SPEC 1.packages"]
+command = "check"
+packages = { noise = "vendor/noise" }

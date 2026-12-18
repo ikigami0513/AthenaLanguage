@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 11
+
+def f():
+    const xs: List[int, str] = []  //~ ERROR E3010

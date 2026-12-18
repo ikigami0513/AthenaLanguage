@@ -1,0 +1,6 @@
+class Npc:
+    @public
+    attr hp: float = 100.0  //~ ERROR E6302
+
+def main():
+    pass

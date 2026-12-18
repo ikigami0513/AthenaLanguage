@@ -1,0 +1,13 @@
+//@ kind: check-pass
+//@ spec: SPEC 1
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 1 (Entry Points), line 407.
+
+// File: scripts/app/greet.ath — fallible entry point with arguments
+from std.env import args
+
+def main() -> Result[void, Error]:
+    const argv = args()
+    const name = argv.get(0) else "stranger"
+    print(f"Hello {name}")
+    return Ok()

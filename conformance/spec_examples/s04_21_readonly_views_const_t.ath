@@ -1,0 +1,32 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 4 (Readonly Views (`const T`)), line 740.
+
+class Bag:
+    @private
+    attr items: List[int]
+
+    @public
+    @constructor
+    def empty(self):
+        self.items = []
+
+    // Readonly method returning a readonly view: valid
+    @public
+    def view(self) -> const List[int]:
+        return self.items
+
+    // def leak(self) -> List[int]:   // Compile-time error: readonly view escapes
+    //     return self.items
+
+    @public
+    def items_mut(let self) -> List[int]:
+        return self.items
+
+def walk(root: Node):
+    // Rebindable variable holding a readonly view (linked-structure traversal)
+    let cursor: const Node = root
+    while true:
+        print(cursor.value)
+        cursor = cursor.next else break   // 'break' has type never

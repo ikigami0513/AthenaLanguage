@@ -1,0 +1,9 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 2
+//@ reject: E7101
+magic "ATHX"
+
+module test.bad_magic
+
+function main
+    ReturnVoid

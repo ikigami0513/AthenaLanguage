@@ -1,0 +1,22 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 4 (Rules), line 622.
+// Top-level statements of the original example were moved into `example()`.
+
+def example():
+    let label: str
+    if score > 90:
+        label = "S"
+    elif score > 70:
+        label = "A"
+    else:
+        label = "B"
+    print(label)
+
+    // Usually clearer:
+    const tier = if score > 90: "S" else: "B"
+
+// const x = 1
+// if ok:
+//     let x = 2           // compile-time error: 'x' is already bound

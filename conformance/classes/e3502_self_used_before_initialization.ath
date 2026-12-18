@@ -1,0 +1,16 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.definite-initialization
+
+class Npc:
+    @private
+    attr hp: int
+
+    @public
+    @constructor
+    def create(self):
+        self.describe()  //~ ERROR E3502
+        self.hp = 100
+
+    @public
+    def describe(self):
+        pass

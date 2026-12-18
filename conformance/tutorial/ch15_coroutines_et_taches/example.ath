@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 13
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 15.
+
+from std.time import with_timeout
+
+async def ask_with_deadline(let player: PlayerHandle) -> Option[int]:
+    const choices: List[str] = ["Oui", "Non"]
+    return await with_timeout(15.0, async fn(): await ask_choice(player, choices))
+
+@public
+def on_vote_started(let player: PlayerHandle):
+    const voter = player.id()
+    const task = spawn ask_with_deadline(let player)
+    task.on_done(fn(result): record_vote(voter, result))

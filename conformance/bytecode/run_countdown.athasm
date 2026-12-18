@@ -1,0 +1,30 @@
+//@ kind: run-pass
+//@ spec: BYTECODE 7.7, BYTECODE 16.8
+//@ stdout: 3
+//@ stdout: 2
+//@ stdout: 1
+//@ roundtrip: true
+// Counts down from 3, printing each value.
+module test.countdown
+
+const tint = type int
+
+function main locals=1 stack=2
+    PushSmallInt 3
+    StoreLocal 0
+top:
+    LoadLocal 0
+    PushSmallInt 0
+    IGt
+    JumpIfFalse done
+    LoadLocal 0
+    ToStr tint
+    CallBuiltin print 1
+    Pop
+    LoadLocal 0
+    PushSmallInt 1
+    ISub
+    StoreLocal 0
+    LoopBack top
+done:
+    ReturnVoid

@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.named-arguments
+
+def spawn_npc(name: str, hostile: bool = false):
+    pass
+
+def f():
+    spawn_npc(hostile = true, "Goblin")  //~ ERROR E1012

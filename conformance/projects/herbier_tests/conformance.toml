@@ -1,0 +1,6 @@
+# Runs the @test functions of the herbier project.
+kind = "test-pass"
+spec = ["SPEC 16"]
+command = "test"
+source = "../herbier"
+passing = ["herbier.model.parses_a_valid_line", "herbier.model.rejects_a_bad_weight", "herbier.catalog.rejects_duplicates", "herbier.catalog.finds_by_name"]

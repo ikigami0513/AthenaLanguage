@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 5.for-let
+
+def f(let seen: Set[int]):
+    for let x in seen:  //~ ERROR E4010
+        x += 1

@@ -1,0 +1,10 @@
+# name;kind;grams
+Sauge;medicinal;12
+Menthe;aromatic;8
+Belladone;toxic;5
+Thym;aromatic;6
+Camomille;medicinal;10
+Ortie;medicinal;lourde
+Lavande;aromatic;9
+Menthe;aromatic;7
+Mandragore;magic;3

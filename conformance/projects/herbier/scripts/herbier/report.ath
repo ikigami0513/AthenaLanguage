@@ -1,0 +1,15 @@
+from std.text import pad_right
+from herbier.model import HerbKind
+from herbier.catalog import Catalog
+
+
+/// Prints one line per herb, then the count per kind and the total weight.
+@public
+def print_report(catalog: Catalog):
+    print("Herbier")
+    for herb in catalog:
+        print(f"  {pad_right(herb.name, 12)}{pad_right(herb.kind.to_str(), 11)}{herb.grams} g")
+    const kinds: List[HerbKind] = [HerbKind.Medicinal, HerbKind.Aromatic, HerbKind.Toxic]
+    for kind in kinds:
+        print(f"{kind}: {catalog.of_kind(kind).len()} herb(s)")
+    print(f"Total: {catalog.total_grams()} g")

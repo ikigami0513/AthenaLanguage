@@ -1,0 +1,6 @@
+kind = "run-pass"
+spec = ["SPEC 1", "SPEC 2", "SPEC 3", "SPEC 6", "SPEC 7", "SPEC 9", "SPEC 10", "SPEC 13.generators", "STDLIB std.fs", "STDLIB std.text"]
+command = "run"
+args = ["data/herbs.txt"]
+stdout-file = "expected.stdout"
+exit = 0

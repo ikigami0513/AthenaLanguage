@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.traits
+
+struct Label:
+    impl Printable:  //~ ERROR E3103
+        pass

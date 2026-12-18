@@ -1,0 +1,97 @@
+// File: stdlib/text.ath (module: std.text)
+
+/// Mutable buffer for building a string in linear time.
+@public
+@extern
+class StringBuilder:
+    /// Empty builder.
+    @public
+    @static
+    def new() -> StringBuilder
+
+    /// Empty builder with room for `bytes` bytes. Traps with InvalidArgument if bytes < 0.
+    @public
+    @static
+    def with_capacity(bytes: int) -> StringBuilder
+
+    /// Appends text.
+    @public
+    def push(let self, text: str)
+
+    /// Appends one character.
+    @public
+    def push_char(let self, c: char)
+
+    /// Appends text followed by "\n".
+    @public
+    def push_line(let self, text: str)
+
+    /// Current length in bytes.
+    @public
+    def len(self) -> int
+
+    /// Empties the builder.
+    @public
+    def clear(let self)
+
+    /// The accumulated string (the builder stays usable).
+    @public
+    def build(self) -> str
+
+/// `x` with exactly `decimals` digits after the point (0 to 17).
+/// Traps with InvalidArgument if decimals is outside that range.
+@public
+@extern
+def format_float(x: float, decimals: int) -> str
+
+/// `x` with a separator every three digits: thousands(1234567) == "1,234,567".
+@public
+@extern
+def thousands(x: int, sep: char = ',') -> str
+
+/// Hexadecimal digits of `x`, without prefix.
+@public
+@extern
+def to_hex(x: int, uppercase: bool = false) -> str
+
+/// Binary digits of `x`, without prefix.
+@public
+@extern
+def to_binary(x: int) -> str
+
+/// Parses an integer in base `radix` (2 to 36). An optional leading '-' is accepted.
+/// Traps with InvalidArgument if radix is outside 2..=36.
+@public
+@extern
+def parse_int_radix(text: str, radix: int) -> Result[int, Error]
+
+/// Pads `text` on the left with `fill` up to `width` characters.
+@public
+@extern
+def pad_left(text: str, width: int, fill: char = ' ') -> str
+
+/// Pads `text` on the right with `fill` up to `width` characters.
+@public
+@extern
+def pad_right(text: str, width: int, fill: char = ' ') -> str
+
+/// Centers `text` in `width` characters (extra padding goes to the right).
+@public
+@extern
+def center(text: str, width: int, fill: char = ' ') -> str
+
+/// Shortens `text` to at most `max_chars` characters, ending with `ellipsis` when cut.
+@public
+@extern
+def truncate(text: str, max_chars: int, ellipsis: str = "…") -> str
+
+/// Splits `text` into lines of at most `width` characters, breaking at spaces.
+/// A word longer than `width` is split. Existing line breaks are kept.
+@public
+@extern
+def wrap(text: str, width: int) -> List[str]
+
+/// True if `text` is empty or contains only whitespace.
+@public
+def is_blank(text: str) -> bool:
+    return text.trim().is_empty()

@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.decorators
+
+@public
+@public  //~ ERROR E2203
+def f():
+    pass

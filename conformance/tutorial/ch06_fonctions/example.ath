@@ -1,0 +1,18 @@
+//@ kind: check-pass
+//@ spec: SPEC 6, SPEC 8
+// Extracted from the tutorial v1.5, chapter 6.
+
+def spawn_wave(count: int, spacing: float = 64.0 / (count as float)):
+    pass
+
+trait Attacker:
+    @public
+    def strike(self, target_id: int, critical: bool = false) -> int
+
+def take_damage(let hp: int, amount: int):
+    hp = (hp - amount).max(0)
+
+def main():
+    let hero_hp = 100
+    take_damage(let hero_hp, 30)       // hero_hp == 70
+    spawn_wave(4)                      // spacing = 16.0

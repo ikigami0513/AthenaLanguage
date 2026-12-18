@@ -1,0 +1,5 @@
+[package]
+name = "neg_e6304_module_state_type_changed"
+version = "0.1.0"
+root = "scripts"
+entry = "app.main"

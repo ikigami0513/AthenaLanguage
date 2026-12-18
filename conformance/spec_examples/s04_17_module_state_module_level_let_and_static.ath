@@ -1,0 +1,26 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 4 (Module State (Module-Level `let` and `@static attr`)), line 650.
+
+// File: scripts/quests/registry.ath (module: quests.registry)
+comptime MAX_ACTIVE: int = 8
+
+let active_count: int = 0
+let active_by_player: Set[int] = {}
+let last_error: Option[str] = None
+
+@public
+def try_begin(player_id: int) -> bool:
+    if active_count >= MAX_ACTIVE:
+        return false
+    if not active_by_player.insert(player_id):
+        last_error = Some(f"player {player_id} already in a quest")
+        return false
+    active_count += 1
+    return true
+
+@public
+def finish(player_id: int):
+    if active_by_player.remove(player_id):
+        active_count -= 1

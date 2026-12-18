@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 0
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 0 (Operators and Precedence), line 343.
+// Top-level statements of the original example were moved into `example()`.
+
+async def example():
+    const level = try load_level()              // complete right-hand side
+    return Ok(try raw.parse_int())              // complete argument
+    try player.give_gold(10)                    // complete expression statement
+    const sum = (try load_value()) + 1          // 'try load_value() + 1' is a compile-time error
+    const choice = (await ask_choice(p, opts)) else 0
+    const guard = spawn patrol(npc)             // complete right-hand side
+    (spawn patrol(npc)).on_done(log_end)        // 'spawn patrol(npc).on_done(...)' is a compile-time error
+    if await confirm(p):
+        pass

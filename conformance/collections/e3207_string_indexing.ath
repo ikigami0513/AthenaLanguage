@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 7.strings
+
+def f(s: str):
+    const c = s[0]  //~ ERROR E3207

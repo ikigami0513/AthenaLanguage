@@ -1,0 +1,7 @@
+//@ kind: warn
+//@ spec: DIAGNOSTICS 15
+
+from std.math import sqrt  //~ WARN W0102
+
+def main():
+    pass

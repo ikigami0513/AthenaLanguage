@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 10
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 10 (Standard Library and Host Declarations), line 1812.
+
+// File: scripts/app/main.ath (module: app.main)
+import engine.math as math
+from engine.math import Vec2
+from engine.math import Vec2 as Point2D
+
+def main():
+    const origin = Vec2.new(0.0, 0.0)
+    const target = Point2D.new(1.0, 2.0)
+    print(origin.x)
+    print(target.y)
+    print(math.PI)

@@ -1,0 +1,15 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7502
+//@ host: conformance
+module test.wrong_extern
+
+import chost: log
+
+extern chost.log(int) -> void
+
+function main stack=1
+    PushSmallInt 1
+    CallExtern chost.log 1 mask []
+    Pop
+    ReturnVoid

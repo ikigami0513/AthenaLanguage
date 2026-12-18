@@ -1,0 +1,3 @@
+kind = "compile-fail"
+spec = ["SPEC 1.manifest"]
+command = "check"

@@ -1,0 +1,25 @@
+// File: stdlib/hash.ath (module: std.hash)
+from std.bytes import Bytes
+
+/// 64-bit FNV-1a of a byte buffer, as a signed int.
+@public
+@extern
+def fnv1a(data: Bytes) -> int
+
+/// 64-bit FNV-1a of the UTF-8 bytes of a string, as a signed int.
+@public
+@extern
+def fnv1a_str(text: str) -> int
+
+/// Scrambles an integer into a well-distributed one (SplitMix64 finalizer).
+@public
+def mix(x: int) -> int:
+    let z = x.wrapping_add(-7046029254386353131)
+    z = (z ^ z.lshr(30)).wrapping_mul(-4658895280553007687)
+    z = (z ^ z.lshr(27)).wrapping_mul(-7723592293110705685)
+    return z ^ z.lshr(31)
+
+/// Combines two hashes, order-sensitive: combine(a, b) != combine(b, a) in general.
+@public
+def combine(a: int, b: int) -> int:
+    return mix(a ^ mix(b))

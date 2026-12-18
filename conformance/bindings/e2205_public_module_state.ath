@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.module-state
+
+@public  //~ ERROR E2205
+let count: int = 0

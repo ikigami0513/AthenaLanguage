@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.intrinsic, E1
+
+@public
+@intrinsic  //~ ERROR E2211
+class TestClass:
+    pass

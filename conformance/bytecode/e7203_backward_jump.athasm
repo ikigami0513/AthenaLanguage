@@ -1,0 +1,11 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 7.7
+//@ reject: E7203
+// A backward jump that is not a LoopBack.
+module test.bad_jump
+
+function main stack=1
+top:
+    PushTrue
+    JumpIfTrue top
+    ReturnVoid

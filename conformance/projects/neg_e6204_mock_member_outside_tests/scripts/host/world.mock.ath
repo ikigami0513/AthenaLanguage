@@ -1,0 +1,18 @@
+@public
+class PlayerHandle:
+    @public(get)
+    attr gold: int = 0
+
+    @public
+    @constructor
+    def fake(self):
+        pass
+
+    @public
+    def give_gold(let self, amount: int) -> Result[void, Error]:
+        self.gold += amount
+        return Ok()
+
+    @public
+    def name(self) -> str:
+        return "fake"

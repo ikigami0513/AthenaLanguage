@@ -1,0 +1,37 @@
+//@ kind: check-pass
+//@ spec: CONFORMANCE 7.1
+// File: conformance/host_modules/chost.ath (module: chost)
+// Declarations of the conformance host. Its implementation lives in athena-conformance (EMBEDDING.md Section 17).
+
+/// A host-managed object with an integer value.
+@public
+@extern
+class Counter:
+    @public
+    def value(self) -> int
+    @public
+    def add(let self, amount: int)
+
+/// Creates a host object; `destroy` makes its handles stale.
+@public
+@extern
+def make_counter(start: int) -> Counter
+
+@public
+@extern
+def destroy(counter: Counter)
+
+/// Asks the scripted host for an integer; completes when the host script answers.
+@public
+@extern
+async def ask(prompt: str) -> int
+
+/// Records an event in the host log, printed to stdout as "host: <text>".
+@public
+@extern
+def log(text: str)
+
+/// Calls back into the script: invokes the hook `name` with the integer `value`.
+@public
+@extern
+def call_hook(name: str, value: int) -> int

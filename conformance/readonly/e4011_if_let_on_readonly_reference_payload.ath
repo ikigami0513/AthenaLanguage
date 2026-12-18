@@ -1,0 +1,15 @@
+//@ kind: compile-fail
+//@ spec: SPEC 5.conditional-bindings
+
+class Pet:
+    @public
+    def heal(let self, n: int):
+        pass
+
+class Owner:
+    @public
+    attr pet: Option[Pet] = None
+
+def f(owner: Owner):
+    if let pet = owner.pet:  //~ ERROR E4011
+        pet.heal(1)

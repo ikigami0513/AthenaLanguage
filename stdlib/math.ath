@@ -1,0 +1,162 @@
+// File: stdlib/math.ath (module: std.math)
+
+/// Ratio of a circle's circumference to its diameter.
+@public
+comptime PI: float = 3.141592653589793
+
+/// Full turn in radians (2 × PI).
+@public
+comptime TAU: float = 6.283185307179586
+
+/// Euler's number.
+@public
+comptime E: float = 2.718281828459045
+
+/// Square root. Returns NaN for negative inputs.
+@public
+@extern
+def sqrt(x: float) -> float
+
+/// Cube root.
+@public
+@extern
+def cbrt(x: float) -> float
+
+/// `base` raised to the power `exponent`.
+@public
+@extern
+def pow(base: float, exponent: float) -> float
+
+/// `base` raised to an integer power (exact repeated multiplication).
+@public
+@extern
+def powi(base: float, exponent: int) -> float
+
+/// e raised to the power `x`.
+@public
+@extern
+def exp(x: float) -> float
+
+/// Natural logarithm. NaN for negative inputs, -INFINITY for 0.0.
+@public
+@extern
+def ln(x: float) -> float
+
+/// Base-2 logarithm.
+@public
+@extern
+def log2(x: float) -> float
+
+/// Base-10 logarithm.
+@public
+@extern
+def log10(x: float) -> float
+
+/// Sine of an angle in radians.
+@public
+@extern
+def sin(x: float) -> float
+
+/// Cosine of an angle in radians.
+@public
+@extern
+def cos(x: float) -> float
+
+/// Tangent of an angle in radians.
+@public
+@extern
+def tan(x: float) -> float
+
+/// Arcsine, in radians, in [-PI/2, PI/2]. NaN outside [-1, 1].
+@public
+@extern
+def asin(x: float) -> float
+
+/// Arccosine, in radians, in [0, PI]. NaN outside [-1, 1].
+@public
+@extern
+def acos(x: float) -> float
+
+/// Arctangent, in radians, in [-PI/2, PI/2].
+@public
+@extern
+def atan(x: float) -> float
+
+/// Angle of the vector (x, y), in radians, in [-PI, PI].
+@public
+@extern
+def atan2(y: float, x: float) -> float
+
+/// Hyperbolic sine.
+@public
+@extern
+def sinh(x: float) -> float
+
+/// Hyperbolic cosine.
+@public
+@extern
+def cosh(x: float) -> float
+
+/// Hyperbolic tangent.
+@public
+@extern
+def tanh(x: float) -> float
+
+/// Length of the vector (x, y), without intermediate overflow.
+@public
+@extern
+def hypot(x: float, y: float) -> float
+
+/// Degrees to radians.
+@public
+def to_radians(degrees: float) -> float:
+    return degrees * (PI / 180.0)
+
+/// Radians to degrees.
+@public
+def to_degrees(radians: float) -> float:
+    return radians * (180.0 / PI)
+
+/// Linear interpolation: `a + (b - a) * t`. `t` is not clamped.
+@public
+def lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+/// Position of `x` between `a` and `b` (inverse of `lerp`). NaN if `a == b`.
+@public
+def inverse_lerp(a: float, b: float, x: float) -> float:
+    return (x - a) / (b - a)
+
+/// Maps `x` from the range [in_min, in_max] to [out_min, out_max], without clamping.
+@public
+def remap(x: float, in_min: float, in_max: float, out_min: float, out_max: float) -> float:
+    return lerp(out_min, out_max, inverse_lerp(in_min, in_max, x))
+
+/// Hermite interpolation between 0.0 and 1.0 as `x` goes from `edge0` to `edge1`.
+@public
+def smoothstep(edge0: float, edge1: float, x: float) -> float:
+    const t = inverse_lerp(edge0, edge1, x).clamp(0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+/// True if `a` and `b` differ by at most `epsilon`.
+@public
+def approx_eq(a: float, b: float, epsilon: float = 1.0e-9) -> bool:
+    return (a - b).abs() <= epsilon
+
+/// Greatest common divisor (always >= 0). Traps with IntegerOverflow if an argument is int.MIN.
+@public
+def gcd(a: int, b: int) -> int:
+    let x = a.abs()
+    let y = b.abs()
+    while y != 0:
+        const r = x % y
+        x = y
+        y = r
+    return x
+
+/// Least common multiple (always >= 0). Traps with IntegerOverflow if the result does not fit.
+@public
+def lcm(a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return 0
+    return (a / gcd(a, b) * b).abs()

@@ -1,0 +1,10 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7104
+// The first integer of the payload is written with a redundant byte.
+encoding overlong
+
+module test.non_canonical
+
+function main
+    ReturnVoid

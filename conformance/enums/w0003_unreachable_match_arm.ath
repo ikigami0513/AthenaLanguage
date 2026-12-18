@@ -1,0 +1,11 @@
+//@ kind: warn
+//@ spec: SPEC 9.exhaustiveness
+//@ stdout: any
+
+def label(n: int) -> str:
+    return match n:
+        _: "any"
+        0: "zero"  //~ WARN W0003
+
+def main():
+    print(label(0))

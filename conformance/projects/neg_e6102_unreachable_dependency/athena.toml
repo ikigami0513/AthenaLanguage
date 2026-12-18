@@ -1,0 +1,8 @@
+[package]
+name = "neg_e6102"
+version = "0.1.0"
+root = "scripts"
+entry = "app.main"
+
+[dependencies]
+noise = { git = "file:///nonexistent/athena-noise", version = "1.0.0" }  #~ ERROR E6102

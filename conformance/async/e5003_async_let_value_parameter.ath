@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.async-let
+
+async def f(let hp: int):  //~ ERROR E5003
+    pass

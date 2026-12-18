@@ -1,0 +1,4 @@
+let online: int = 0
+
+def main():
+    pass

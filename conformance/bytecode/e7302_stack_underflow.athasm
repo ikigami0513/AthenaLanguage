@@ -1,0 +1,8 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7302
+module test.underflow
+
+function main stack=1
+    Pop
+    ReturnVoid

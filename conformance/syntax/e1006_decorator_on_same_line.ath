@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.decorator-placement
+
+@public def f():  //~ ERROR E1006
+    pass

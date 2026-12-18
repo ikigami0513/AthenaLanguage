@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 10.explicit-imports
+
+def f() -> float:
+    return std.math.sqrt(2.0)  //~ ERROR E2104

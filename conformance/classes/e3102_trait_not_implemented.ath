@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.traits
+
+struct Point:
+    @public
+    attr x: int = 0
+
+def f():
+    print(Point())  //~ ERROR E3102

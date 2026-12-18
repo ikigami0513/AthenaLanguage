@@ -1,0 +1,13 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7503
+module test.missing_module
+
+import ghost: haunt
+
+extern ghost.haunt() -> void
+
+function main stack=1
+    CallExtern ghost.haunt 0 mask []
+    Pop
+    ReturnVoid

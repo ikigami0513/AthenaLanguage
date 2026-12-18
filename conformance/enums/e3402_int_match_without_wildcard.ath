@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.mandatory-wildcard
+
+def f(n: int) -> int:
+    return match n:  //~ ERROR E3402
+        0..10: 1
+        10..=100: 2

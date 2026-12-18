@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 3.block-divergence
+
+def load() -> Result[int, Error]:
+    return Ok(1)
+
+def f():
+    const n = load() catch err:
+        print(err)
+    //~^ ERROR E3305

@@ -1,0 +1,11 @@
+//@ kind: compile-fail
+//@ spec: SPEC 12.discarded-lambda-results, C7
+
+def save() -> Result[void, Error]:
+    return Ok()
+
+def later(f: fn() -> void):
+    pass
+
+def g():
+    later(fn(): save())  //~ ERROR E3308

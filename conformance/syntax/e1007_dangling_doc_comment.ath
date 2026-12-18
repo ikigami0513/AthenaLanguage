@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.doc-comments
+
+def f():
+    pass
+
+/// Nothing follows this comment.  //~ ERROR E1007

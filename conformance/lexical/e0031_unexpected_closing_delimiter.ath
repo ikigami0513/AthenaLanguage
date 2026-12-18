@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: EBNF 2
+
+def f():
+    const x = 1)  //~ ERROR E0031

@@ -1,0 +1,19 @@
+//@ kind: check-pass
+//@ spec: SPEC 9
+// Extracted from the tutorial v1.5, chapter 10.
+// Top-level statements of the original example were moved into `example()`.
+
+enum Step:
+    NotStarted = 10
+    Collect(item: str, needed: int) = 20
+    Done = 30
+
+enum QuestState:
+    Locked = 10
+    Active = 20
+    Completed = 30
+
+
+def example():
+    const code = Step.Done.discriminant()            // 30
+    const state = QuestState.from_int(20) else QuestState.Locked

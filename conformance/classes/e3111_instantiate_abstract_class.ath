@@ -1,0 +1,12 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6
+
+@abstract
+class Shape:
+    @public
+    @constructor
+    def create(self):
+        pass
+
+def f():
+    const s = Shape.create()  //~ ERROR E3111

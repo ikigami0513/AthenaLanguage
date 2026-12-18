@@ -1,0 +1,9 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 15.2
+//@ reject: E7102
+format 2.0
+
+module test.future_format
+
+function main
+    ReturnVoid

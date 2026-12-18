@@ -1,0 +1,22 @@
+// File: stdlib/io.ath (module: std.io)
+
+/// Writes text to stdout without a trailing newline.
+@public
+@extern
+def write(text: str)
+
+/// Writes text and a newline to stderr.
+@public
+@extern
+def eprint(text: str)
+
+/// Flushes stdout.
+@public
+@extern
+def flush()
+
+/// Reads one line from stdin without its line ending. None at end of input.
+/// Blocks the VM until a line is available (standalone use only).
+@public
+@extern
+def read_line() -> Option[str]

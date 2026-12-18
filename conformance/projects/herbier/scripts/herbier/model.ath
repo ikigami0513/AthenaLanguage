@@ -1,0 +1,83 @@
+/// Families of herbs in the catalog.
+@public
+enum HerbKind:
+    Medicinal = 10
+    Aromatic = 20
+    Toxic = 30
+
+    impl Printable:
+        def to_str(self) -> str:
+            return match self:
+                HerbKind.Medicinal: "medicinal"
+                HerbKind.Aromatic: "aromatic"
+                HerbKind.Toxic: "toxic"
+
+
+/// One herb of the catalog.
+@public
+struct Herb:
+    @public
+    attr name: str
+    @public
+    attr kind: HerbKind
+    @public
+    attr grams: int
+
+
+/// Error found while reading a line of the data file.
+@public
+enum ParseError:
+    WrongFieldCount(line: int) = 10
+    UnknownKind(line: int, kind: str) = 20
+    BadWeight(line: int, text: str) = 30
+
+    impl Printable:
+        def to_str(self) -> str:
+            return match self:
+                ParseError.WrongFieldCount(line = n): f"line {n}: expected 3 fields"
+                ParseError.UnknownKind(line = n, kind = k): f"line {n}: unknown kind '{k}'"
+                ParseError.BadWeight(line = n, text = t): f"line {n}: invalid weight '{t}'"
+
+    impl Error:
+        pass
+
+
+/// Reads a kind name, such as `medicinal`.
+@public
+def parse_kind(text: str) -> Option[HerbKind]:
+    return match text:
+        "medicinal": Some(HerbKind.Medicinal)
+        "aromatic": Some(HerbKind.Aromatic)
+        "toxic": Some(HerbKind.Toxic)
+        _: None
+
+
+/// Parses a line written `name;kind;grams`.
+@public
+def parse_line(number: int, line: str) -> Result[Herb, ParseError]:
+    const fields = line.split(";")
+    if fields.len() != 3:
+        return Err(ParseError.WrongFieldCount(line = number))
+    const name = fields[0].trim()
+    const kind_text = fields[1].trim()
+    const kind = parse_kind(kind_text) else:
+        return Err(ParseError.UnknownKind(line = number, kind = kind_text))
+    const weight_text = fields[2].trim()
+    const grams = weight_text.parse_int() catch:
+        return Err(ParseError.BadWeight(line = number, text = weight_text))
+    return Ok(Herb(name = name, kind = kind, grams = grams))
+
+
+@test
+def parses_a_valid_line() -> Result[void, Error]:
+    const herb = try parse_line(1, "Sauge;medicinal;12")
+    assert(herb.name == "Sauge", "the name should be read")
+    assert(herb.kind == HerbKind.Medicinal, "the kind should be read")
+    assert(herb.grams == 12, "the weight should be read")
+    return Ok()
+
+
+@test
+def rejects_a_bad_weight():
+    const result = parse_line(7, "Ortie;medicinal;lourde")
+    assert(result.is_err(), "a bad weight should be rejected")

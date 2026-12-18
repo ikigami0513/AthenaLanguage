@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 5.loops
+
+def f():
+    break  //~ ERROR E2007

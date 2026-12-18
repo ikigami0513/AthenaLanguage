@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 15.extern
+
+@public
+@extern
+def answer() -> int:  //~ ERROR E3602
+    return 42

@@ -1,0 +1,6 @@
+enum State:  //~ ERROR E6303
+    Locked = 10
+    Running = 30
+
+def main():
+    pass

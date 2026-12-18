@@ -1,0 +1,101 @@
+// File: stdlib/fs.ath (module: std.fs)
+from std.bytes import Bytes
+
+/// Category of a file-system failure.
+@public
+enum IoErrorKind:
+    NotFound = 10
+    PermissionDenied = 20
+    AlreadyExists = 30
+    InvalidData = 40
+    IsDirectory = 50
+    NotDirectory = 60
+    OutsideRoot = 70
+    Other = 100
+
+/// A failed file-system operation.
+@public
+struct IoError:
+    @public
+    attr kind: IoErrorKind
+    @public
+    attr path: str
+    @public
+    attr message: str
+
+    impl Printable:
+        def to_str(self) -> str:
+            return f"{self.path}: {self.message}"
+
+    impl Error:
+        pass
+
+/// Reads a whole file as UTF-8 text (InvalidData if it is not valid UTF-8).
+@public
+@extern
+def read_text(path: str) -> Result[str, IoError]
+
+/// Reads a whole file as bytes.
+@public
+@extern
+def read_bytes(path: str) -> Result[Bytes, IoError]
+
+/// Creates or truncates a file and writes text to it.
+@public
+@extern
+def write_text(path: str, text: str) -> Result[void, IoError]
+
+/// Creates or truncates a file and writes bytes to it.
+@public
+@extern
+def write_bytes(path: str, data: Bytes) -> Result[void, IoError]
+
+/// Appends text to a file, creating it if needed.
+@public
+@extern
+def append_text(path: str, text: str) -> Result[void, IoError]
+
+/// True if something exists at `path`.
+@public
+@extern
+def exists(path: str) -> bool
+
+/// True if `path` is a regular file.
+@public
+@extern
+def is_file(path: str) -> bool
+
+/// True if `path` is a directory.
+@public
+@extern
+def is_dir(path: str) -> bool
+
+/// Names of the entries of a directory, sorted by UTF-8 bytes.
+@public
+@extern
+def list_dir(path: str) -> Result[List[str], IoError]
+
+/// Creates a directory and its missing parents.
+@public
+@extern
+def create_dir_all(path: str) -> Result[void, IoError]
+
+/// Deletes a file.
+@public
+@extern
+def remove_file(path: str) -> Result[void, IoError]
+
+/// Deletes an empty directory.
+@public
+@extern
+def remove_dir(path: str) -> Result[void, IoError]
+
+/// Moves or renames a file or directory (replaces an existing file at `target`).
+@public
+@extern
+def rename(source: str, target: str) -> Result[void, IoError]
+
+/// Copies a file (replaces an existing file at `target`).
+@public
+@extern
+def copy_file(source: str, target: str) -> Result[void, IoError]

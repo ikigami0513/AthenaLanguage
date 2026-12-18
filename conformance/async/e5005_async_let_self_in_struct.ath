@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13, B21
+
+struct Counter:
+    @public
+    attr n: int = 0
+
+    @public
+    async def bump(let self):  //~ ERROR E5005
+        self.n += 1

@@ -1,0 +1,25 @@
+//@ kind: check-pass
+//@ spec: SPEC 8
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 8 (Parameter Passing (`param` vs. `let param`)), line 1583.
+
+def inspect(npc: Npc, pos: Vec2):
+    // npc.heal(10)            // Compile-time error: 'npc' is readonly
+    print(npc.health)
+    print(pos.x)
+
+def apply_buff(let npc: Npc, let pos: Vec2, let charges: int):
+    npc.heal(25)
+    pos.translate(10.0, 5.0)
+    charges -= 1
+
+def main():
+    const static_npc = Npc.default()
+    let hero = Npc.default()
+    let position = Vec2.new(0.0, 0.0)
+    let charges = 3
+
+    // apply_buff(let static_npc, let position, let charges)  // Compile-time error: 'static_npc' is const
+    // apply_buff(hero, position, charges)                    // Compile-time error: missing 'let' markers
+    apply_buff(let hero, let position, let charges)
+    print(charges)                                            // 2

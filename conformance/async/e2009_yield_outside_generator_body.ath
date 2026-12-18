@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13.generators
+
+def numbers() -> Generator[int]:
+    def helper():
+        yield 1  //~ ERROR E2009
+    yield 2

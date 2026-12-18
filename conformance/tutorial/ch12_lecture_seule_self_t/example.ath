@@ -1,0 +1,20 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 12.
+
+class Party:
+    @private
+    attr members: List[Npc]
+
+    @public
+    def strongest(self) -> Option[self Npc]:
+        let best: Option[const Npc] = None
+        for npc in self.members:
+            if best.map(fn(b): npc.power > b.power).unwrap_or(true):
+                best = Some(npc)
+        return best                          // règles 1, 3 et 4
+
+def buff_leader(let party: Party):
+    if let leader = party.strongest():
+        leader.heal(20)

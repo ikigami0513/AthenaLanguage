@@ -1,0 +1,15 @@
+warning: line 7: invalid weight 'lourde'
+warning: line 9: duplicate herb 'Menthe'
+warning: line 10: unknown kind 'magic'
+Herbier
+  Sauge       medicinal  12 g
+  Menthe      aromatic   8 g
+  Belladone   toxic      5 g
+  Thym        aromatic   6 g
+  Camomille   medicinal  10 g
+  Lavande     aromatic   9 g
+medicinal: 2 herb(s)
+aromatic: 3 herb(s)
+toxic: 1 herb(s)
+Total: 50 g
+Rejected: 3 line(s)

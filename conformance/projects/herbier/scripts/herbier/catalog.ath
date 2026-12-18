@@ -1,0 +1,85 @@
+from herbier.model import Herb, HerbKind
+
+
+/// Error returned when a herb is added twice.
+@public
+struct DuplicateHerb:
+    @public
+    attr name: str
+
+    impl Printable:
+        def to_str(self) -> str:
+            return f"duplicate herb '{self.name}'"
+
+    impl Error:
+        pass
+
+
+/// Herbs in insertion order, indexed by name.
+@public
+class Catalog:
+    @private
+    attr herbs: List[Herb] = []
+    @private
+    attr index: Dict[str, int] = {}
+
+    @public
+    @constructor
+    def empty(self):
+        pass
+
+    @public
+    def len(self) -> int:
+        return self.herbs.len()
+
+    /// Adds a herb; a name already present is rejected.
+    @public
+    def add(let self, herb: Herb) -> Result[void, DuplicateHerb]:
+        if self.index.contains_key(herb.name):
+            return Err(DuplicateHerb(name = herb.name))
+        _ = self.index.insert(herb.name, self.herbs.len())
+        self.herbs.push(herb)
+        return Ok()
+
+    @public
+    def find(self, name: str) -> Option[self Herb]:
+        const position = self.index.get(name) else:
+            return None
+        return self.herbs.get(position)
+
+    @public
+    def of_kind(self, kind: HerbKind) -> List[Herb]:
+        let result: List[Herb] = []
+        for herb in self.herbs:
+            if herb.kind == kind:
+                result.push(herb)
+        return result
+
+    @public
+    def total_grams(self) -> int:
+        let total = 0
+        for herb in self.herbs:
+            total += herb.grams
+        return total
+
+    impl Iterable[Herb]:
+        def iter(self) -> Generator[self Herb]:
+            for herb in self.herbs:
+                yield herb
+
+
+@test
+def rejects_duplicates():
+    let catalog = Catalog.empty()
+    const herb = Herb(name = "Sauge", kind = HerbKind.Medicinal, grams = 12)
+    assert(catalog.add(herb).is_ok(), "the first add should succeed")
+    assert(catalog.add(herb).is_err(), "the second add should fail")
+    assert(catalog.len() == 1, "the catalog should hold one herb")
+
+
+@test
+def finds_by_name():
+    let catalog = Catalog.empty()
+    _ = catalog.add(Herb(name = "Thym", kind = HerbKind.Aromatic, grams = 6))
+    assert(catalog.find("Thym").is_some(), "Thym should be found")
+    assert(catalog.find("Ortie").is_none(), "Ortie should not be found")

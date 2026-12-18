@@ -1,0 +1,17 @@
+//@ kind: check-pass
+//@ spec: SPEC 8
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 8 (Value vs. Reference Semantics), line 1429.
+
+struct Party:
+    @public
+    attr name: str
+    @public
+    attr members: List[int]
+
+def main():
+    let a = Party(name = "Red", members = [1, 2])
+    let b = a                      // warning: impure value copied; 'members' is shared
+    b.name = "Blue"                // a.name is still "Red"
+    b.members.push(3)              // a.members is now [1, 2, 3]
+    let c = a.clone()              // fully independent

@@ -1,0 +1,4 @@
+kind = "compile-fail"
+spec = ["SPEC 15.hot-reload, C4"]
+command = "check"
+previous = "previous"

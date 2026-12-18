@@ -1,0 +1,73 @@
+# Conformance scope of each milestone of ROADMAP.md (format: ROADMAP.md Section 6).
+# Milestones are cumulative: milestone n also requires every test of milestones 0 to n - 1.
+
+[[milestone]]
+id = 0
+name = "Repository, runner, and corpus"
+folders = []
+
+[[milestone]]
+id = 1
+name = "Lexer and parser"
+folders = ["lexical", "syntax"]
+also = [{ folder = "spec_examples", kind = "parse-only" }, { folder = "tutorial", kind = "parse-only" }]
+
+[[milestone]]
+id = 2
+name = "Bytecode, VM core, and .athasm"
+folders = ["bytecode"]
+targets = ["native", "wasm32"]
+
+[[milestone]]
+id = 3
+name = "Resolver and type checker"
+folders = ["types", "control", "errors", "enums", "modules", "generics"]
+kinds = ["compile-fail", "check-pass"]
+
+[[milestone]]
+id = 4
+name = "Code generation and athena run"
+folders = ["types", "control", "errors", "enums", "modules", "generics"]
+
+[[milestone]]
+id = 5
+name = "Values, collections, and access modes"
+folders = ["values", "collections", "bindings", "readonly"]
+
+[[milestone]]
+id = 6
+name = "Classes, traits, closures, and the GC"
+folders = ["classes", "closures"]
+
+[[milestone]]
+id = 7
+name = "Coroutines, tasks, and generators"
+folders = ["async"]
+
+[[milestone]]
+id = 8
+name = "Embedding API, conformance host, and determinism"
+folders = ["host", "host_modules", "determinism"]
+targets = ["native", "wasm32"]
+
+[[milestone]]
+id = 9
+name = "Standard library, decorators, and reflection"
+folders = ["stdlib", "reflect"]
+
+[[milestone]]
+id = 10
+name = "Testing, formatter, and packages"
+folders = ["testing", "fmt", "projects"]
+
+[[milestone]]
+id = 11
+name = "Hot reload"
+folders = ["projects"]
+specs = ["SPEC 15.hot-reload"]
+
+[[milestone]]
+id = 12
+name = "Release 1.0"
+folders = ["spec_examples", "tutorial"]
+all = true

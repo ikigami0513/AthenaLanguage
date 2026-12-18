@@ -1,0 +1,12 @@
+//@ kind: compile-fail
+//@ spec: SPEC 2.error-conversion
+
+enum QuestError:
+    NotFound = 10
+
+def load() -> Result[int, str]:
+    return Ok(1)
+
+def f() -> Result[int, QuestError]:
+    const n = try load()  //~ ERROR E3304
+    return Ok(n)

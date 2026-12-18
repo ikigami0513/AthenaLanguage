@@ -1,0 +1,4 @@
+let online: float = 0.0  //~ ERROR E6304
+
+def main():
+    pass

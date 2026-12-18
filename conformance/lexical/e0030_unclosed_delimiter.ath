@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: EBNF 2
+
+def f():
+    const xs: List[int] = [1, 2  //~ ERROR E0030

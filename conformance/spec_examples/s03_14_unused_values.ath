@@ -1,0 +1,9 @@
+//@ kind: check-pass
+//@ spec: SPEC 3
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 3 (Unused Values), line 574.
+// Top-level statements of the original example were moved into `example()`.
+
+def example():
+    // save_progress()          // compile-time error: unused Result
+    _ = save_progress()         // explicit discard

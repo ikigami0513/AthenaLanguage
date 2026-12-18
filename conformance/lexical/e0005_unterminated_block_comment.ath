@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.comments
+
+def f():
+    pass
+
+/* never closed  //~ ERROR E0005

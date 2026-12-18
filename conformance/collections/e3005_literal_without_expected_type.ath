@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 7.contextual-typing
+
+def f():
+    const xs = []  //~ ERROR E3005

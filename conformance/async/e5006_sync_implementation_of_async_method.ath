@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13.async-methods, C5
+
+trait Cinematic:
+    async def play(let self)
+
+class Intro:
+    impl Cinematic:
+        def play(let self):  //~ ERROR E5006
+            pass

@@ -1,0 +1,13 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.final
+
+class Base:
+    @public
+    @final
+    def name(self) -> str:
+        return "base"
+
+class Child(Base):
+    impl Base:
+        def name(self) -> str:  //~ ERROR E3113
+            return "child"

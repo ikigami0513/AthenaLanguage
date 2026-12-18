@@ -1,0 +1,21 @@
+//@ kind: check-pass
+//@ spec: SPEC 14, STDLIB std.json
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 17.
+
+from std.json import encode, decode, parse, stringify, JsonName, JsonSkip
+
+struct SaveSlot:
+    @public
+    attr player: str
+    @public
+    attr step: Step = Step.NotStarted
+    @public
+    @JsonName("type")
+    attr kind: str = "standard"
+    @private
+    @JsonSkip
+    attr session_token: str = ""           // valeur par défaut exigée par @JsonSkip
+
+def save(slot: SaveSlot) -> Result[str, Error]:
+    return stringify(try encode(slot))

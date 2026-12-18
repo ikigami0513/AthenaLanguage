@@ -1,0 +1,45 @@
+//@ kind: check-pass
+//@ spec: SPEC 8
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 9.
+
+struct V2:
+    @public
+    attr x: float = 0.0
+    @public
+    attr y: float = 0.0
+
+    impl Add[V2, V2]:
+        def add(self, rhs: V2) -> V2:
+            return V2(x = self.x + rhs.x, y = self.y + rhs.y)
+
+    impl Mul[float, V2]:
+        def mul(self, rhs: float) -> V2:
+            return V2(x = self.x * rhs, y = self.y * rhs)
+
+    impl AddAssign[V2]:
+        def add_assign(let self, rhs: V2):
+            self.x += rhs.x
+            self.y += rhs.y
+
+class Money:
+    @public(get)
+    attr cents: int = 0
+
+    @public
+    @constructor
+    def of(self, cents: int):
+        self.cents = cents
+
+    impl Add[Money, Money]:
+        def add(self, rhs: Money) -> Money:
+            return Money.of(self.cents + rhs.cents)
+
+    impl AddAssign[Money]:
+        def add_assign(let self, rhs: Money):
+            self.cents += rhs.cents
+
+def tick(let pos: V2, vel: V2, let party: Party, reward: Money):
+    pos += vel * 0.016                     // AddAssign[V2]
+    party.wallet += reward                 // en place : tous les systèmes voient le gain
+    const preview = party.wallet + reward  // nouvel objet, wallet inchangé

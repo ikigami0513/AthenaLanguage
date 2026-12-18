@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 11.object-safety
+
+def f(x: Comparable):  //~ ERROR E3109
+    pass

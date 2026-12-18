@@ -1,0 +1,9 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7401
+module test.uninit_local
+
+function main locals=1 stack=1
+    LoadLocal 0
+    Pop
+    ReturnVoid

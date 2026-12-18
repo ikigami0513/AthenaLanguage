@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.exhaustiveness
+
+enum State:
+    Locked = 10
+    Active = 20
+
+def f(s: State) -> int:
+    return match s:  //~ ERROR E3401
+        State.Locked: 1

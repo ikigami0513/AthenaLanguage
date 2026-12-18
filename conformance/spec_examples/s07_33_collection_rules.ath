@@ -1,0 +1,37 @@
+//@ kind: check-pass
+//@ spec: SPEC 7
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 7 (Collection Rules), line 1254.
+
+comptime HOTBAR_SIZE: int = 3
+comptime CHUNK: int = 16
+
+def sum_scores(scores: Slice[int]) -> int:
+    let total = 0
+    for score in scores:
+        total += score
+    return total
+
+def empty_inventory() -> List[int]:
+    return []                                   // typed by the return type
+
+def main():
+    const hotbar: Array[int, HOTBAR_SIZE] = [101, 204, 309]
+    const heights: Array[int, CHUNK] = Array.from_fn(fn(i): i * 2)
+    const blank: Array[bool, 256] = Array.filled(false)
+
+    let inventory: List[int] = []
+    inventory.push(500)
+
+    const total = sum_scores(hotbar[0..2])
+    print(sum_scores([1, 2, 3]))                 // typed by the parameter
+
+    let tiles: Dict[(int, int), str] = {}
+    tiles[(0, -1)] = "grass"                    // inserts
+    const pos = (0, -1)
+    const (x, y) = pos
+    print(f"{x},{y} -> {tiles[pos]}")
+
+    let seen: Set[int] = {}
+    _ = seen.insert(42)
+    print(total)

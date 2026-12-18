@@ -1,0 +1,9 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 2
+//@ reject: E7103
+hash bad
+
+module test.bad_hash
+
+function main
+    ReturnVoid

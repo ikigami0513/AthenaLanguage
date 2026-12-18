@@ -1,0 +1,30 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.several-implementations
+
+trait Named:
+    def name(self) -> str
+
+class Animal:
+    pass
+
+class Dog(Animal):
+    impl Named:
+        def name(self) -> str:
+            return "dog"
+
+struct Tag:
+    @public
+    attr text: str = ""
+
+    impl From[Animal]:
+        @static
+        def from_value(value: Animal) -> Tag:
+            return Tag(text = "animal")
+
+    impl From[Named]:
+        @static
+        def from_value(value: Named) -> Tag:
+            return Tag(text = value.name())
+
+def f(d: Dog) -> Tag:
+    return Tag.from_value(d)  //~ ERROR E3107

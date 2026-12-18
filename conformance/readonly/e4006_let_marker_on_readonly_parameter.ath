@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.call-site-marker
+
+def count(items: List[int]) -> int:
+    return items.len()
+
+def f(let items: List[int]) -> int:
+    return count(let items)  //~ ERROR E4006

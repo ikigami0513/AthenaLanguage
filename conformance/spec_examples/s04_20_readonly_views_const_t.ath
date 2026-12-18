@@ -1,0 +1,18 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 4 (Readonly Views (`const T`)), line 722.
+
+class Grid:
+    @private
+    attr tiles: Dict[(int, int), Tile]
+
+    @public
+    def tile_at(self, x: int, y: int) -> Option[self Tile]:
+        return self.tiles.get((x, y))
+
+def repair(let grid: Grid, view: Grid):
+    if let tile = grid.tile_at(0, 0):      // mutable receiver: Option[Tile]
+        tile.repair()
+    if const t = view.tile_at(0, 0):       // readonly receiver: Option[const Tile]
+        print(t.durability)

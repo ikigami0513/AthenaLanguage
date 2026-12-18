@@ -1,0 +1,12 @@
+//@ kind: warn
+//@ spec: SPEC 8.shallow-copies, A35
+//@ stdout: 0
+
+struct Party:
+    @public
+    attr members: List[str] = []
+
+def main():
+    const a = Party()
+    const b = a  //~ WARN W0002
+    print(b.members.len())

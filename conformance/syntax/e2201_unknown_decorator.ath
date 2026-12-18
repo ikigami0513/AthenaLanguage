@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.decorators
+
+@frobnicate  //~ ERROR E2201
+def f():
+    pass

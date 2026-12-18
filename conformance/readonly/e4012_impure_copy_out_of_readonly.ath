@@ -1,0 +1,14 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.copying-out
+
+struct Loadout:
+    @public
+    attr items: List[str] = []
+
+class Hero:
+    @public
+    attr loadout: Option[Loadout] = None
+
+def f(hero: Hero):
+    if let l = hero.loadout:  //~ ERROR E4012
+        pass

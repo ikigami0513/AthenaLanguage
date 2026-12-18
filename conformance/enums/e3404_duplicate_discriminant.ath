@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.discriminants
+
+enum State:
+    Locked = 10
+    Active = 10  //~ ERROR E3404

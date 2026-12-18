@@ -1,0 +1,7 @@
+@public
+@extern
+class PlayerHandle:
+    @public
+    def give_gold(let self, amount: int) -> Result[void, Error]
+    @public
+    def name(self) -> str

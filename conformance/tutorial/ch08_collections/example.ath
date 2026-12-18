@@ -1,0 +1,27 @@
+//@ kind: check-pass
+//@ spec: SPEC 5, SPEC 7
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 8.
+
+class Formation:
+    @private
+    attr slots: List[Vec2]
+
+    impl IterableMut[Vec2]:
+        def iter(self) -> Generator[self Vec2]:
+            for pos in self.slots:
+                yield pos
+        def slot_count(self) -> int:
+            return self.slots.len()
+        def slot_get(self, i: int) -> self Vec2:
+            return self.slots[i]
+        def slot_set(let self, i: int, value: Vec2):
+            self.slots[i] = value
+
+def march(let formation: Formation, let npcs: List[Npc], let queue: Deque[Npc]):
+    for let pos in formation:              // écrit par slot_set
+        pos.translate(0.0, 1.0)
+    for let npc in npcs:
+        npc.heal(5)
+    for let npc in queue:                  // Deque implémente IterableMut
+        npc.heal(5)

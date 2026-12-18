@@ -1,0 +1,4 @@
+kind = "compile-fail"
+spec = ["BYTECODE 15.2"]
+command = "build"
+ignore = "no bundle format newer than 1.0 exists yet"

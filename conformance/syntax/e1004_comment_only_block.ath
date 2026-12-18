@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.pass
+
+def f():
+    if true:
+        // nothing yet
+    pass  //~ ERROR E1004

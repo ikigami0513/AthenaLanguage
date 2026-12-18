@@ -1,0 +1,132 @@
+// File: stdlib/collections.ath (module: std.collections)
+
+/// Double-ended queue backed by a ring buffer.
+/// Implements `IterableMut[T]`: `for let x in deque` modifies the elements in place.
+@public
+@extern
+class Deque[T]:
+    /// Empty deque.
+    @public
+    @static
+    def new() -> Deque[T]
+
+    /// Empty deque with room for `n` elements. Traps with InvalidArgument if n < 0.
+    @public
+    @static
+    def with_capacity(n: int) -> Deque[T]
+
+    /// Number of elements. O(1).
+    @public
+    def len(self) -> int
+
+    /// True if the deque has no element. O(1).
+    @public
+    def is_empty(self) -> bool
+
+    /// Adds an element at the back. O(1) amortized.
+    @public
+    def push_back(let self, value: T)
+
+    /// Adds an element at the front. O(1) amortized.
+    @public
+    def push_front(let self, value: T)
+
+    /// Removes the back element. O(1).
+    @public
+    def pop_back(let self) -> Option[T]
+
+    /// Removes the front element. O(1).
+    @public
+    def pop_front(let self) -> Option[T]
+
+    /// Front element without removing it, with the receiver's access mode. O(1).
+    @public
+    def front(self) -> Option[self T]
+
+    /// Back element without removing it, with the receiver's access mode. O(1).
+    @public
+    def back(self) -> Option[self T]
+
+    /// Element at index `i` (0 = front), with the receiver's access mode. O(1).
+    @public
+    def get(self, i: int) -> Option[self T]
+
+    /// Replaces the element at index `i`. Traps with IndexOutOfBounds. O(1).
+    @public
+    def set(let self, i: int, value: T)
+
+    /// True if an element equals `value`. O(n).
+    @public
+    def contains(self, value: T) -> bool
+
+    /// Removes every element. O(n).
+    @public
+    def clear(let self)
+
+    /// Elements from front to back, with the receiver's access mode.
+    @public
+    def iter(self) -> Generator[self T]
+
+    /// Number of slots visited by `for let` (same as `len`).
+    @public
+    def slot_count(self) -> int
+
+    /// Element at slot `i`, with the receiver's access mode. Traps with IndexOutOfBounds.
+    @public
+    def slot_get(self, i: int) -> self T
+
+    /// Replaces the element at slot `i`. Traps with IndexOutOfBounds.
+    @public
+    def slot_set(let self, i: int, value: T)
+
+    /// Copies the elements, front to back, into a new List. O(n).
+    @public
+    def to_list(self) -> List[T]
+
+
+/// Binary min-heap: `pop` returns the smallest element according to `compare`.
+@public
+@extern
+class Heap[T: Comparable]:
+    /// Empty heap.
+    @public
+    @static
+    def new() -> Heap[T]
+
+    /// Builds a heap from a list in O(n).
+    @public
+    @static
+    def from_list(items: List[T]) -> Heap[T]
+
+    /// Number of elements. O(1).
+    @public
+    def len(self) -> int
+
+    /// True if the heap has no element. O(1).
+    @public
+    def is_empty(self) -> bool
+
+    /// Inserts an element. O(log n).
+    @public
+    def push(let self, value: T)
+
+    /// Removes and returns the smallest element. O(log n).
+    @public
+    def pop(let self) -> Option[T]
+
+    /// Smallest element without removing it, always readonly (modifying it could break the heap order). O(1).
+    @public
+    def peek(self) -> Option[const T]
+
+    /// Removes every element. O(n).
+    @public
+    def clear(let self)
+
+    /// Removes every element and returns them in ascending order. O(n log n).
+    @public
+    def drain_sorted(let self) -> List[T]
+
+    /// Elements in internal order (not sorted), always readonly: `Heap` does not implement
+    /// `Iterable[T]`, so it is traversed with `for x in heap.iter()`.
+    @public
+    def iter(self) -> Generator[const T]

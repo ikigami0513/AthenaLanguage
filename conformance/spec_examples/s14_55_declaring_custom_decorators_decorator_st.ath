@@ -1,0 +1,30 @@
+//@ kind: check-pass
+//@ spec: SPEC 14
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 14 (Declaring Custom Decorators (`@decorator struct`)), line 2140.
+
+// File: scripts/app/models.ath (module: app.models)
+from orm.meta import Table, Column, Ignore
+
+/// A persisted player account.
+@public
+@Table(name = "players")
+class PlayerRecord:
+    @public
+    @Column(primary_key = true)
+    attr id: int = 0
+
+    /// Unique login name.
+    @public
+    @Column
+    attr username: str = ""
+
+    @private
+    @Ignore
+    attr session_cache: str = ""
+
+    impl Validatable:
+        def validate(self) -> Result[void, Error]:
+            if self.username.is_empty():
+                return Err("username must not be empty")
+            return Ok()

@@ -1,0 +1,9 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7504
+capabilities std.teleport
+
+module test.unknown_capability
+
+function main
+    ReturnVoid

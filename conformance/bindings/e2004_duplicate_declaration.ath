@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.shared-namespace
+
+def f():
+    pass
+
+def f():  //~ ERROR E2004
+    pass

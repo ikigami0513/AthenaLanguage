@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.let-parameters
+
+def grow(let items: List[int]):
+    items.push(1)
+
+def f(items: List[int]):
+    grow(let items)  //~ ERROR E4004

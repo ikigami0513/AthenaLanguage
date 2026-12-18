@@ -1,0 +1,11 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.exclusivity
+
+def swap(let a: int, let b: int):
+    const tmp = a
+    a = b
+    b = tmp
+
+def f():
+    let x = 1
+    swap(let x, let x)  //~ ERROR E4007

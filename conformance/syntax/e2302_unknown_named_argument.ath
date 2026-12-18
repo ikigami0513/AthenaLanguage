@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.named-arguments
+
+def heal(amount: int):
+    pass
+
+def f():
+    heal(power = 3)  //~ ERROR E2302

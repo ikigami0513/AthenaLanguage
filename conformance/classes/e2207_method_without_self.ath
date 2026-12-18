@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.static
+
+class Spawner:
+    @public
+    def make() -> int:  //~ ERROR E2207
+        return 1

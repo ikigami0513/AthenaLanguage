@@ -1,0 +1,18 @@
+//@ kind: check-pass
+//@ spec: SPEC 10
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 10 (Standard Library and Host Declarations), line 1787.
+
+// File: scripts/engine/vec2.ath (module: engine.vec2)
+@public
+struct Vec2:
+    @public
+    attr x: float = 0.0
+    @public
+    attr y: float = 0.0
+
+    @public
+    @constructor
+    def new(self, x: float, y: float):
+        self.x = x
+        self.y = y

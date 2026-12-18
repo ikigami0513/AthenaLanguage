@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 1
+// Extracted from the tutorial v1.5, chapter 1.
+
+// scripts/app/main.ath
+from std.env import args
+from std.fs import read_text
+
+def main() -> Result[int, Error]:
+    const argv = args()
+    if argv.is_empty():
+        print("Usage : athena run -- <fichier>")
+        return Ok(64)
+    const text = try read_text(argv[0])
+    print(f"{text.char_count()} caractères")
+    return Ok(0)

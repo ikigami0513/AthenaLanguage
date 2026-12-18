@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.as
+
+def f():
+    const n = "3" as int  //~ ERROR E3004

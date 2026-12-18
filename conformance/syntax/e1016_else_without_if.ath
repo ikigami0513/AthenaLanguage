@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: EBNF 5
+
+def f():
+    else:  //~ ERROR E1016
+        pass

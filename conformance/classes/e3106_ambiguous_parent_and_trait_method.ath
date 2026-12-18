@@ -1,0 +1,18 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.method-conflicts
+
+trait Named:
+    def name(self) -> str
+
+class Base:
+    @public
+    def name(self) -> str:
+        return "base"
+
+class Child(Base):
+    impl Named:
+        def name(self) -> str:
+            return "named"
+
+def f(c: Child) -> str:
+    return c.name()  //~ ERROR E3106

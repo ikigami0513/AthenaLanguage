@@ -1,0 +1,10 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7104
+// The payload ends in the middle of the module.
+truncate 3
+
+module test.truncated_payload
+
+function main
+    ReturnVoid

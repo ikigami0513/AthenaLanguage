@@ -1,0 +1,334 @@
+// File: stdlib/reflect.ath (module: std.reflect)
+//
+// Runtime reflection (SPEC Section 14). Every function and class is native (`@extern`).
+//
+// Capabilities, granted per VM:
+// - `std.reflect`: metadata, decorators, docstrings, reading and writing `@public` members,
+//   invoking `@public` methods;
+// - `std.reflect.private`: the same for `@private` and `@protected` members.
+// Without the needed capability, the operations that access a member return `Err`. Listing
+// members (`fields()`, `methods()`) never requires `std.reflect.private`.
+//
+// Inside `Migratable.migrate`, the `old: ReflectObject` argument is readable whatever the
+// capabilities (SPEC Section 14, Migration Exception).
+
+
+// ---------------------------------------------------------------------------------------------
+// Entry points
+// ---------------------------------------------------------------------------------------------
+
+/// Metadata of the type `T`, read from its type descriptor.
+@public
+@extern
+def type_of[T]() -> TypeInfo
+
+
+/// Wraps any value for dynamic inspection. Values reached through a readonly path give readonly
+/// objects (`ReflectObject.is_readonly`).
+@public
+@extern
+def reflect[T](value: T) -> ReflectValue
+
+
+/// Builds a class or struct from a field map. Missing fields take their `attr` defaults. Returns
+/// `Err` for a missing required field, a type mismatch, an inaccessible private field, or an
+/// `@abstract` or `@extern` target. If `T: Validatable`, `validate()` runs on the result.
+@public
+@extern
+def construct[T](fields: Dict[str, ReflectValue]) -> Result[T, Error]
+
+
+/// Writes a field of a mutable place, passed with `let` at the call site. Checks the runtime type
+/// of `value`, `@public(get)`, and capabilities; value types follow copy-in / copy-out.
+@public
+@extern
+def set_field[T](let target: T, field: FieldInfo, value: ReflectValue) -> Result[void, Error]
+
+
+// ---------------------------------------------------------------------------------------------
+// Metadata
+// ---------------------------------------------------------------------------------------------
+
+/// Visibility of a member.
+@public
+enum Visibility:
+    Public = 10
+    Protected = 20
+    Private = 30
+
+
+/// Kind of a type.
+@public
+enum TypeKind:
+    Primitive = 10
+    Struct = 20
+    Class = 30
+    Enum = 40
+    Trait = 50
+    Collection = 60
+    Function = 70
+    Extern = 80
+
+
+/// Metadata of a type. Two `TypeInfo` of the same type are the same handle, so `==` compares
+/// types.
+@public
+@extern
+class TypeInfo:
+    /// Unqualified name.
+    @public
+    def name(self) -> str
+
+    /// Module-qualified name, such as `app.models.PlayerRecord`.
+    @public
+    def path(self) -> str
+
+    @public
+    def kind(self) -> TypeKind
+
+    /// Text of the type's `///` comment.
+    @public
+    def docstring(self) -> Option[str]
+
+    /// Parent class; `None` for other kinds.
+    @public
+    def parent(self) -> Option[TypeInfo]
+
+    /// Implemented traits.
+    @public
+    def traits(self) -> List[TypeInfo]
+
+    @public
+    def is_subtype_of(self, other: TypeInfo) -> bool
+
+    /// Fields in declaration order, inherited fields first.
+    @public
+    def fields(self) -> List[FieldInfo]
+
+    @public
+    def methods(self) -> List[MethodInfo]
+
+    /// Enums only; empty for other kinds.
+    @public
+    def variants(self) -> List[VariantInfo]
+
+    /// The decorator instance of type `D` on this type, if any.
+    @public
+    def get_decorator[D](self) -> Option[D]
+
+
+/// Metadata of a field (`attr`), including `@static attr` fields.
+@public
+@extern
+class FieldInfo:
+    @public
+    def name(self) -> str
+
+    @public
+    def visibility(self) -> Visibility
+
+    @public
+    def is_static(self) -> bool
+
+    /// `true` for a `@public(get)` field.
+    @public
+    def is_get_only(self) -> bool
+
+    @public
+    def type_info(self) -> TypeInfo
+
+    @public
+    def has_default(self) -> bool
+
+    @public
+    def docstring(self) -> Option[str]
+
+    @public
+    def get_decorator[D](self) -> Option[D]
+
+
+/// Metadata of a method, constructor, or `@static` method.
+@public
+@extern
+class MethodInfo:
+    @public
+    def name(self) -> str
+
+    @public
+    def visibility(self) -> Visibility
+
+    @public
+    def is_static(self) -> bool
+
+    @public
+    def is_async(self) -> bool
+
+    /// `true` for a `let self` method.
+    @public
+    def is_mutating(self) -> bool
+
+    @public
+    def params(self) -> List[ParamInfo]
+
+    @public
+    def return_type(self) -> TypeInfo
+
+    @public
+    def docstring(self) -> Option[str]
+
+    @public
+    def get_decorator[D](self) -> Option[D]
+
+    /// Calls an instance method. `target` is passed with `let` when the method is `let self`.
+    /// Argument count and types are checked at runtime. Async methods return `Err` in v1.
+    @public
+    def invoke[T](self, let target: T, args: List[ReflectValue]) -> Result[ReflectValue, Error]
+
+    /// Calls a `@static` method.
+    @public
+    def invoke_static(self, args: List[ReflectValue]) -> Result[ReflectValue, Error]
+
+
+/// Metadata of a parameter.
+@public
+@extern
+class ParamInfo:
+    @public
+    def name(self) -> str
+
+    @public
+    def type_info(self) -> TypeInfo
+
+    @public
+    def has_default(self) -> bool
+
+    @public
+    def is_let(self) -> bool
+
+
+/// Metadata of an enum variant.
+@public
+@extern
+class VariantInfo:
+    @public
+    def name(self) -> str
+
+    @public
+    def discriminant(self) -> int
+
+    /// Payload fields; empty for a unit variant.
+    @public
+    def fields(self) -> List[FieldInfo]
+
+
+// ---------------------------------------------------------------------------------------------
+// Dynamic values
+// ---------------------------------------------------------------------------------------------
+
+/// A value seen through reflection. Collection-like variants carry a `Value` suffix because
+/// prelude names cannot be variant names.
+@public
+enum ReflectValue:
+    Void = 10
+    Bool(value: bool) = 20
+    Int(value: int) = 30
+    Float(value: float) = 40
+    Char(value: char) = 50
+    Str(value: str) = 60
+    Tuple(list: ReflectList) = 70
+    Struct(obj: ReflectObject) = 80
+    Class(obj: ReflectObject) = 90
+    ListValue(list: ReflectList) = 100
+    ArrayValue(list: ReflectList) = 110
+    SetValue(list: ReflectList) = 120
+    DictValue(dict: ReflectDict) = 130
+    Enum(val: ReflectEnum) = 140
+    OptionValue(opt: ReflectOption) = 150
+    ResultValue(res: ReflectResult) = 160
+    // Function values, `Weak`, `Task`, `Generator`, `Cell`, `Range`, `@extern class` handles,
+    // and `std` types such as `Bytes`.
+    Opaque(info: TypeInfo) = 170
+
+
+/// A struct or class instance.
+@public
+@extern
+class ReflectObject:
+    /// The actual runtime type (the subclass for a class instance).
+    @public
+    def type_info(self) -> TypeInfo
+
+    /// Heap handle identifier, for cycle detection.
+    @public
+    def identity(self) -> int
+
+    @public
+    def is_readonly(self) -> bool
+
+    @public
+    def get_field(self, field: FieldInfo) -> Result[ReflectValue, Error]
+
+
+/// A list, array, set, or tuple.
+@public
+@extern
+class ReflectList:
+    @public
+    def len(self) -> int
+
+    @public
+    def get(self, i: int) -> Option[ReflectValue]
+
+    @public
+    def iter(self) -> Generator[ReflectValue]
+
+
+/// A dictionary.
+@public
+@extern
+class ReflectDict:
+    @public
+    def len(self) -> int
+
+    @public
+    def get(self, key: ReflectValue) -> Option[ReflectValue]
+
+    @public
+    def items(self) -> Generator[(ReflectValue, ReflectValue)]
+
+
+/// An enum value.
+@public
+@extern
+class ReflectEnum:
+    @public
+    def variant(self) -> VariantInfo
+
+    /// Payload field by name; `None` if the variant has no such field.
+    @public
+    def get_field(self, name: str) -> Option[ReflectValue]
+
+
+/// An `Option` value.
+@public
+@extern
+class ReflectOption:
+    @public
+    def is_some(self) -> bool
+
+    @public
+    def value(self) -> Option[ReflectValue]
+
+
+/// A `Result` value.
+@public
+@extern
+class ReflectResult:
+    @public
+    def is_ok(self) -> bool
+
+    @public
+    def ok(self) -> Option[ReflectValue]
+
+    @public
+    def err(self) -> Option[ReflectValue]

@@ -1,0 +1,4 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.comptime, SECURITY 3.2
+
+comptime BIG: int = 9223372036854775807 + 1  //~ ERROR E3011

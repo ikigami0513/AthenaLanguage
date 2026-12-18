@@ -1,0 +1,80 @@
+//@ kind: check-pass
+//@ spec: SPEC 6
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 6 (Traits), line 1056.
+
+@abstract
+class Entity:
+    @public
+    attr health: int = 100
+
+    @protected
+    @constructor
+    def init(self, health: int):
+        self.health = health
+
+    @public
+    @abstract
+    def on_interact(self) -> void
+
+    @public
+    def describe(self) -> str:
+        return f"Entity({self.health})"
+
+
+trait Tradeable:
+    @public
+    def open_shop(self) -> void
+
+    // Default method
+    @public
+    def shop_name(self) -> str:
+        return "General Store"
+
+
+class Npc(Entity):
+    @public
+    @constructor
+    def default(self):
+        super.init(100)
+
+    @public
+    @constructor
+    def with_health(self, health: int = 200):
+        super.init(health)
+
+    @public
+    def heal(let self, amount: int):
+        self.health += amount
+
+    impl Entity:
+        def on_interact(self):
+            print("Hello, traveler!")
+
+        @final
+        def describe(self) -> str:
+            return "Npc / " + super.describe()
+
+
+@final
+class Merchant(Entity):
+    @public
+    @constructor
+    def default(self):
+        super.init(150)
+
+    impl Entity:
+        def on_interact(self):
+            self.open_shop()
+
+    impl Tradeable:
+        def open_shop(self):
+            print(f"Opening {self.shop_name()}...")
+
+
+def main():
+    const guard = Npc.default()
+    let companion = Npc.with_health(120)
+
+    companion.heal(30)
+    guard.on_interact()

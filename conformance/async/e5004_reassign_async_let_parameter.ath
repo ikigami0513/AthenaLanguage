@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.async-let
+
+async def f(let items: List[int]):
+    items = []  //~ ERROR E5004

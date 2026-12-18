@@ -1,0 +1,6 @@
+class Npc:
+    @public
+    attr hp: int = 100
+
+def main():
+    pass

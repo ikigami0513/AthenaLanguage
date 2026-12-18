@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 12.forbidden-captures, D1
+
+def track(let visited: Set[int], task: Task[void], id: int):
+    task.on_done(fn(r): visited.remove(id))  //~ ERROR E4013
+    visited = {}

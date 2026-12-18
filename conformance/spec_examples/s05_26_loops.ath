@@ -1,0 +1,34 @@
+//@ kind: check-pass
+//@ spec: SPEC 5
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 5 (Loops), line 892.
+
+class Party:
+    @private
+    attr members: List[Npc]
+
+    impl Iterable[Npc]:
+        def iter(self) -> Generator[self Npc]:
+            for npc in self.members:
+                yield npc
+
+class Formation:
+    @private
+    attr slots: List[Vec2]
+
+    impl IterableMut[Vec2]:
+        def iter(self) -> Generator[self Vec2]:
+            for pos in self.slots:
+                yield pos
+        def slot_count(self) -> int:
+            return self.slots.len()
+        def slot_get(self, i: int) -> self Vec2:
+            return self.slots[i]
+        def slot_set(let self, i: int, value: Vec2):
+            self.slots[i] = value
+
+def advance(let party: Party, let formation: Formation):
+    for let npc in party:            // reference elements through Iterable
+        npc.heal(5)
+    for let pos in formation:        // value elements through IterableMut
+        pos.translate(0.0, 1.0)      // calls formation.slot_set(i, pos)

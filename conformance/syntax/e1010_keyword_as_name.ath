@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.keywords
+
+def f():
+    const match = 3  //~ ERROR E1010

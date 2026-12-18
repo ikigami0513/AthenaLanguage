@@ -1,0 +1,11 @@
+//@ kind: run-trap
+//@ spec: BYTECODE 7.3
+//@ trap: IntegerOverflow @ 9
+module test.overflow
+
+function main stack=2
+    PushInt 9223372036854775807
+    PushSmallInt 1
+    IAdd
+    Pop
+    ReturnVoid

@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.f-strings
+
+def f():
+    const s = f"value: {}"  //~ ERROR E0022

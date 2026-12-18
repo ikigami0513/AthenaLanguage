@@ -1,0 +1,20 @@
+//@ kind: check-pass
+//@ spec: SPEC 3
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 3 (Block Divergence Rule (`catch:` and `else:`)), line 551.
+
+def save_progress() -> Result[void, Error]:
+    return Err("Disk full")
+
+def run_tick():
+    const level = load_quest_level("boss") catch err:
+        print(err)
+        return
+
+    save_progress() catch err:
+        print(f"Warning: {err}")
+
+    save_progress() catch:                  // the error is not needed
+        print("Saving failed")
+
+    print(level)

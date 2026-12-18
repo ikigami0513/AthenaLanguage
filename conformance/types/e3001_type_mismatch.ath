@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0
+
+def f():
+    const x: int = "a"  //~ ERROR E3001

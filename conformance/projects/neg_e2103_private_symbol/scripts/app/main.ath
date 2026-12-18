@@ -1,0 +1,4 @@
+from lib.util import secret  //~ ERROR E2103
+
+def main():
+    print(secret())

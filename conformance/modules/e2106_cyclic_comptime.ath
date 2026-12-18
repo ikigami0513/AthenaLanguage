@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 10.circular-imports
+
+comptime A: int = B  //~ ERROR E2106
+comptime B: int = A

@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4
+
+def f(b: bool):
+    let label: str
+    if b:
+        label = "yes"
+    print(label)  //~ ERROR E3307

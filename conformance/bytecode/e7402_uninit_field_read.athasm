@@ -1,0 +1,15 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7402
+module test.uninit_field
+
+const npc = type Npc
+
+type Npc class
+    field hp: int private
+
+function main stack=1
+    NewObject npc
+    GetField 0
+    Pop
+    ReturnVoid

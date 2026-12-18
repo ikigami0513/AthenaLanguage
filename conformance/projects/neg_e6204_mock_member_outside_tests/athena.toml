@@ -1,0 +1,5 @@
+[package]
+name = "neg_e6204"
+version = "0.1.0"
+root = "scripts"
+entry = "app.main"

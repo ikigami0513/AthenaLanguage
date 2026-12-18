@@ -1,0 +1,20 @@
+//@ kind: check-pass
+//@ spec: SPEC 7
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 7 (Nullability and `Option[T]`), line 1393.
+
+def find_price(prices: Dict[str, int], name: str) -> Option[int]:
+    return prices.get(name)
+
+def find_discounted_price(prices: Dict[str, int]) -> Option[int]:
+    const base = try find_price(prices, "elixir")
+    return Some(base / 2)
+
+def main():
+    const prices: Dict[str, int] = {"potion": 50, "elixir": 200}
+    const potion_cost = find_price(prices, "potion") else 10
+    const relic_cost = find_price(prices, "relic") else:
+        print("Item not available")
+        return
+    print(potion_cost)
+    print(relic_cost)

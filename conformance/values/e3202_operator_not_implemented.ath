@@ -1,0 +1,13 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.arithmetic-traits
+
+struct V2:
+    @public
+    attr x: float = 0.0
+
+    impl Add[V2, V2]:
+        def add(self, rhs: V2) -> V2:
+            return V2(x = self.x + rhs.x)
+
+def f(a: V2, b: V2) -> V2:
+    return a - b  //~ ERROR E3202

@@ -1,0 +1,34 @@
+//@ kind: check-pass
+//@ spec: SPEC 8
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 8 (Arithmetic Traits (`Add`, `Sub`, `Mul`, `Div`, `Neg`)), line 1539.
+
+struct V2:
+    @public
+    attr x: float = 0.0
+    @public
+    attr y: float = 0.0
+
+    impl Add[V2, V2]:
+        def add(self, rhs: V2) -> V2:
+            return V2(x = self.x + rhs.x, y = self.y + rhs.y)
+
+    impl Mul[float, V2]:
+        def mul(self, rhs: float) -> V2:
+            return V2(x = self.x * rhs, y = self.y * rhs)
+
+    impl Neg:
+        def neg(self) -> Self:
+            return V2(x = -self.x, y = -self.y)
+
+    impl Mul[V2, float]:                       // dot product
+        def mul(self, rhs: V2) -> float:
+            return self.x * rhs.x + self.y * rhs.y
+
+    impl AddAssign[V2]:
+        def add_assign(let self, rhs: V2):
+            self.x += rhs.x
+            self.y += rhs.y
+
+def integrate(let pos: V2, vel: V2, dt: float):
+    pos += vel * dt                            // AddAssign[V2]

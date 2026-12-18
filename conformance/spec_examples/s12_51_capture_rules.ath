@@ -1,0 +1,32 @@
+//@ kind: check-pass
+//@ spec: SPEC 12
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 12 (Capture Rules), line 1975.
+
+def sort_shop(let items: List[Item]):
+    items.sort_by(fn(a, b): a.price.compare(b.price))
+
+def make_counter() -> fn() -> int:
+    const state: Cell[int] = Cell.new(0)   // reference type: the closure captures the handle
+
+    def next() -> int:
+        state.set(state.get() + 1)
+        return state.get()
+
+    return next
+
+class Door:
+    @private
+    attr locked: bool = true
+
+    @public
+    def unlock(let self):
+        self.locked = false
+
+    @public
+    def bind(let self, let bus: EventBus):
+        bus.on("open_door", fn(id): self.unlock())   // valid: 'self' captured as a mutable handle
+
+    @public
+    def bind_weak(let self, let bus: EventBus):
+        bus.on("open_door", fn[weak self](id): self.unlock())   // does not keep the door alive

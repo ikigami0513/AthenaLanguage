@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.indentation
+
+def f():
+    if true:
+        pass
+  pass  //~ ERROR E0003

@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.float-literals
+
+def f():
+    const x = 1.  //~ ERROR E0012

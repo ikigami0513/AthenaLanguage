@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.precedence
+
+def f():
+    const r = 1..2..3  //~ ERROR E1009

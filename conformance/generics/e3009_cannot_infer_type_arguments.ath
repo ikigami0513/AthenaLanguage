@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 11
+
+def make[T]() -> List[T]:
+    return []
+
+def f():
+    const xs = make()  //~ ERROR E3009

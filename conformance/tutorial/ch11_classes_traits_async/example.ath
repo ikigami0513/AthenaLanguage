@@ -1,0 +1,28 @@
+//@ kind: check-pass
+//@ spec: SPEC 6, SPEC 13
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 11.
+
+trait Cinematic:
+    @public
+    async def play(let self, player: PlayerHandle) -> void
+
+@final
+class DragonIntro:
+    @public
+    @constructor
+    def create(self):
+        pass
+
+    impl Cinematic:
+        async def play(let self, player: PlayerHandle):
+            await wait_seconds(2.0)
+
+async def play_all(let scenes: List[Cinematic], player: PlayerHandle):
+    for let scene in scenes:
+        await scene.play(player)
+
+def open_shops(entities: List[Entity]):
+    for entity in entities:
+        if const shop = entity as? Tradeable:
+            shop.open_shop()

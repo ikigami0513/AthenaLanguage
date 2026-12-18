@@ -1,0 +1,14 @@
+//@ kind: check-pass
+//@ spec: SPEC 16
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 16 (Testing), line 2434.
+
+// File: scripts/quests/registry_test.ath
+from quests.registry import try_begin, finish
+
+@test
+def begin_is_exclusive() -> Result[void, Error]:
+    assert(try_begin(7), "first begin should succeed")
+    assert(not try_begin(7), "second begin should fail")
+    finish(7)
+    return Ok()

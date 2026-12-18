@@ -1,0 +1,13 @@
+class Npc:
+    @public
+    attr hp: int = 100
+    @public
+    attr mana: int  //~ ERROR E6301
+
+    @public
+    @constructor
+    def create(self):
+        self.mana = 10
+
+def main():
+    pass

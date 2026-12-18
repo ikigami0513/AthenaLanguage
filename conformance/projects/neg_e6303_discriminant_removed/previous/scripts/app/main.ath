@@ -1,0 +1,6 @@
+enum State:
+    Locked = 10
+    Active = 20
+
+def main():
+    pass

@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 15.extern-boundary
+
+@public
+@extern
+def sum(values: Slice[int]) -> int  //~ ERROR E3601

@@ -1,0 +1,29 @@
+//@ kind: check-pass
+//@ spec: SPEC 5
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 5 (Loops), line 935.
+
+def find_free_tile(grid: Grid, w: int, h: int) -> Option[(int, int)]:
+    let found: Option[(int, int)] = None
+    rows: for y in 0..h:
+        for x in 0..w:
+            if not grid.contains_key((x, y)):
+                found = Some((x, y))
+                break rows
+    return found
+
+def scan_zones(start: int, end: int, check_boss: bool):
+    let active_zones = 0
+    for zone in start..=end:
+        if zone == 0 or not is_unlocked(zone):
+            continue
+        if zone == 10 and check_boss:
+            print("Boss arena ready")
+        elif zone != 1:
+            active_zones += 1
+        else:
+            print("Starting zone")
+
+    const prices: Dict[str, int] = {"potion": 50, "elixir": 200}
+    for name, price in prices:
+        print(f"{name}: {price}")

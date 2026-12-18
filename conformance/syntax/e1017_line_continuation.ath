@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.one-statement
+
+def f():
+    const x = 1 \  //~ ERROR E1017

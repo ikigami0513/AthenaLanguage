@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.no-direct-field-access
+
+enum Effect:
+    Damage(amount: int) = 10
+    Heal(amount: int) = 20
+
+def f(e: Effect) -> int:
+    return e.amount  //~ ERROR E3206

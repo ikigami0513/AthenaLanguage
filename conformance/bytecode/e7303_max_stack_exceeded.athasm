@@ -1,0 +1,11 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7303
+module test.max_stack
+
+function main stack=1
+    PushSmallInt 1
+    PushSmallInt 2
+    Pop
+    Pop
+    ReturnVoid

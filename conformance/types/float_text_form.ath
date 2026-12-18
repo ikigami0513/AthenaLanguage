@@ -1,0 +1,40 @@
+//@ kind: run-pass
+//@ spec: SPEC 15.float-to-string
+//@ stdout: 2.0
+//@ stdout: 0.5
+//@ stdout: -12.75
+//@ stdout: 0.30000000000000004
+//@ stdout: 0.3333333333333333
+//@ stdout: 0.000001
+//@ stdout: 1.0e-7
+//@ stdout: 1.5e-7
+//@ stdout: 100000000000000000000.0
+//@ stdout: 1.0e21
+//@ stdout: -2.25e100
+//@ stdout: 123456.789
+//@ stdout: 5.0e-324
+//@ stdout: -0.0
+//@ stdout: NaN
+//@ stdout: inf
+//@ stdout: -inf
+//@ stdout: speed: 2.0
+
+def main():
+    print(2.0)
+    print(0.5)
+    print(-12.75)
+    print(0.1 + 0.2)
+    print(1.0 / 3.0)
+    print(0.000001)
+    print(0.0000001)
+    print(1.5e-7)
+    print(1.0e20)
+    print(1.0e21)
+    print(-2.25e100)
+    print(123456.789)
+    print(5.0e-324)
+    print(-0.0)
+    print(0.0 / 0.0)
+    print(1.0 / 0.0)
+    print(-1.0 / 0.0)
+    print(f"speed: {2.0}")

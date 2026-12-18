@@ -1,0 +1,8 @@
+//@ kind: warn
+//@ spec: DIAGNOSTICS 15
+
+def helper():  //~ WARN W0105
+    pass
+
+def main():
+    pass

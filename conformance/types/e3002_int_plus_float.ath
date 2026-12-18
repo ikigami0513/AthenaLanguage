@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.no-implicit-conversions
+
+def f():
+    const x = 1 + 2.5  //~ ERROR E3002

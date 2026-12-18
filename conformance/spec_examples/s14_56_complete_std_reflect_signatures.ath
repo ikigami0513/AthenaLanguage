@@ -1,0 +1,45 @@
+//@ kind: check-pass
+//@ spec: SPEC 14
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 14 (Complete `std.reflect` Signatures), line 2228.
+
+// File: scripts/orm/serializer.ath (module: orm.serializer)
+from std.reflect import type_of, reflect, ReflectValue, ReflectObject
+from orm.meta import Table, Ignore
+
+def format_value(val: ReflectValue) -> Result[str, Error]:
+    return match val:
+        ReflectValue.Int(n): Ok(f"{n}")
+        ReflectValue.Float(x): Ok(f"{x}")
+        ReflectValue.Bool(b): Ok(f"{b}")
+        ReflectValue.Str(s): Ok(f"'{s}'")
+        ReflectValue.Struct(obj) | ReflectValue.Class(obj): format_object(obj)
+        _: Err("Unsupported reflection value")
+
+def format_object(obj: ReflectObject) -> Result[str, Error]:
+    const info = obj.type_info()
+    let pairs: List[str] = []
+
+    for field in info.fields():
+        if field.get_decorator[Ignore]().is_some():
+            continue
+        const raw = try obj.get_field(field)
+        const formatted = try format_value(raw)
+        pairs.push(f"{field.name()}={formatted}")
+
+    const sep = ", "
+    const body = pairs.join(sep)
+    return Ok(f"{info.name()}({body})")
+
+@public
+def build_insert_sql[T](record: T) -> Result[str, Error]:
+    const info = type_of[T]()
+    const table = info.get_decorator[Table]() else:
+        return Err("Missing @Table decorator")
+
+    match reflect(record):
+        ReflectValue.Class(obj) | ReflectValue.Struct(obj):
+            const preview = try format_object(obj)
+            return Ok(f"INSERT INTO {table.name} -> {preview}")
+        _:
+            return Err("Expected a class or struct")

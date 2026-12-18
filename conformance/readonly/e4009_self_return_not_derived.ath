@@ -1,0 +1,13 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.self-return, C6
+
+def make_list() -> List[int]:
+    return [1]
+
+class Box:
+    @private
+    attr items: List[int] = []
+
+    @public
+    def view(self) -> self List[int]:
+        return make_list()  //~ ERROR E4009

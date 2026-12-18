@@ -1,0 +1,14 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6
+
+@abstract
+class Shape:
+    @public
+    @abstract
+    def area(self) -> float
+
+class Square(Shape):  //~ ERROR E3112
+    @public
+    @constructor
+    def create(self):
+        pass

@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.one-statement
+
+def f():
+    const a = 1; const b = 2  //~ ERROR E1005

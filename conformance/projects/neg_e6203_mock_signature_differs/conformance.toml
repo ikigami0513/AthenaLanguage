@@ -1,0 +1,3 @@
+kind = "compile-fail"
+spec = ["SPEC 16.mock-conformity", "C9"]
+command = "test"

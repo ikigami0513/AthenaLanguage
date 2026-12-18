@@ -1,0 +1,4 @@
+//@ kind: compile-fail
+//@ spec: SPEC 10.explicit-imports
+
+from std.math import *  //~ ERROR E1013

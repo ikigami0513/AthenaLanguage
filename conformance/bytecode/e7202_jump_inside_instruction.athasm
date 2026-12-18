@@ -1,0 +1,11 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 6
+//@ reject: E7202
+// PushInt is 9 bytes long: +1 lands inside it.
+module test.mid_jump
+
+function main stack=1
+    Jump +1
+    PushInt 5
+    Pop
+    ReturnVoid

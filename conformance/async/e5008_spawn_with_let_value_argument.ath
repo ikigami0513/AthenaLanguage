@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13.spawn-arguments
+
+async def total(values: Slice[int]) -> int:
+    return values.len()
+
+def f(items: List[int]):
+    const t = spawn total(items[0..2])  //~ ERROR E5008

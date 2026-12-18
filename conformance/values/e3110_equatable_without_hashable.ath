@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.equality
+
+struct Key:
+    @public
+    attr id: int = 0
+
+    impl Equatable:  //~ ERROR E3110
+        def equals(self, other: Key) -> bool:
+            return self.id == other.id

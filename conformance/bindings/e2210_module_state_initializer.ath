@@ -1,0 +1,4 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.module-state
+
+let cache: List[int] = [1, 2]  //~ ERROR E2210

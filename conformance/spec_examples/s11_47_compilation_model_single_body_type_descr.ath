@@ -1,0 +1,51 @@
+//@ kind: check-pass
+//@ spec: SPEC 11
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 11 (Compilation Model (Single Body + Type Descriptors)), line 1851.
+
+def log_larger[T: Printable + Comparable](a: T, b: T):
+    if a >= b:
+        print(a.to_str())
+    else:
+        print(b.to_str())
+
+struct Pair[A, B]:
+    @public
+    attr first: A
+    @public
+    attr second: B
+
+    @public
+    @constructor
+    def new(self, first: A, second: B):
+        self.first = first
+        self.second = second
+
+    // Generic non-virtual method
+    @public
+    def map_first[C](self, f: fn(A) -> C) -> Pair[C, B]:
+        return Pair.new(f(self.first), self.second)
+
+struct FixedBuffer[T, comptime N: int]:
+    @private
+    attr items: Array[T, N]
+
+    @public
+    @constructor
+    def from_array(self, items: Array[T, N]):
+        self.items = items
+
+    @public
+    def len(self) -> int:
+        return N
+
+trait Default:
+    @public
+    @static
+    def default() -> Self
+
+def make_all[T: Default](count: int) -> List[T]:
+    let out: List[T] = List.with_capacity(count)
+    for _ in 0..count:
+        out.push(T.default())
+    return out

@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.f-strings
+
+def f(names: List[str]):
+    const s = f"{names.join(", ")}"  //~ ERROR E0020

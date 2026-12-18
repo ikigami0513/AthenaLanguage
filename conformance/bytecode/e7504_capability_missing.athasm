@@ -1,0 +1,11 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7504
+//@ capabilities: -std.reflect
+// The bundle requires std.reflect, which this VM does not grant.
+capabilities std.reflect
+
+module test.needs_capability
+
+function main
+    ReturnVoid

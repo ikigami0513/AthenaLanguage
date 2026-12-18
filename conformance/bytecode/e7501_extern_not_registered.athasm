@@ -1,0 +1,14 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7501
+//@ host: conformance
+module test.missing_extern
+
+import chost: nothing
+
+extern chost.nothing() -> void
+
+function main stack=1
+    CallExtern chost.nothing 0 mask []
+    Pop
+    ReturnVoid

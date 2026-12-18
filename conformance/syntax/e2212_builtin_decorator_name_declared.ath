@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.reserved-decorator-names, E1
+
+@public
+struct intrinsic:  //~ ERROR E2212
+    @public
+    attr my_field: int

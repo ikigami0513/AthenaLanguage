@@ -1,0 +1,29 @@
+//@ kind: check-pass
+//@ spec: SPEC 5
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 5 (Conditional Bindings (`if const`, `if let`, `while const`, `while let`)), line 854.
+// Top-level statements of the original example were moved into `example()`.
+
+def example():
+    if const pet = player.pet:                      // Option[Pet], readonly binding
+        print(pet.name)
+
+    if let pet = hero.pet:                          // mutable binding: 'hero' must be a mutable path
+        pet.heal(10)                                // modifies the Pet held by hero.pet
+
+    while let job = jobs.pop_front():               // Deque[Job]; Job is a struct (pure value type)
+        job.retries += 1                            // modifies the local copy only
+        run(job)
+
+    if const Effect.Damage(amount = a) = effect:
+        print(f"{a} damage")
+    elif const Effect.Heal(amount = h) = effect:
+        print(f"{h} heal")
+    else:
+        pass
+
+    while const msg = inbox.pop_front():            // Deque[Message]
+        handle(msg)
+
+    if const merchant = entity as? Merchant:
+        merchant.open_shop()

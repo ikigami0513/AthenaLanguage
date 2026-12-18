@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.escapes
+
+def f():
+    const s = "a\qb"  //~ ERROR E0007

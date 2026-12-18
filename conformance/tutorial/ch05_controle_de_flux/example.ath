@@ -1,0 +1,21 @@
+//@ kind: check-pass
+//@ spec: SPEC 5
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 5.
+// Top-level statements of the original example were moved into `example()`.
+
+def example():
+    if let pet = hero.pet:
+        pet.heal(10)
+
+    while let job = jobs.pop_front():
+        run(job)
+
+    rows: for y in 0..h:
+        for x in 0..w:
+            if grid.is_free(x, y):
+                spawn_chest(x, y)
+                break rows
+
+    for wave in (1..=10).step_by(3):          // 1, 4, 7, 10
+        spawn_wave(wave)

@@ -1,0 +1,8 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 7.15
+//@ reject: E7204
+module test.bad_opcode
+
+function main
+    .bytes 0xFE
+    ReturnVoid

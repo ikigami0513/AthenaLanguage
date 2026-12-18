@@ -1,0 +1,19 @@
+//@ kind: check-pass
+//@ spec: SPEC 12
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 14.
+
+class Door:
+    @private
+    attr locked: bool = true
+
+    @public
+    def unlock(let self):
+        self.locked = false
+
+    @public
+    def bind(let self, let bus: EventBus):
+        bus.on("open_door", fn[weak self](id): self.unlock())
+
+def track(let visited: Set[int], task: Task[void], id: int):
+    task.on_done(fn(r): visited.remove(id))     // bool jeté : type attendu void

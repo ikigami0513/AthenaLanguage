@@ -1,0 +1,51 @@
+// File: stdlib/time.ath (module: std.time)
+
+/// Seconds elapsed on the VM's time source.
+@public
+@extern
+def now() -> float
+
+/// Wall-clock time in whole seconds since the Unix epoch, if the host exposes it.
+@public
+@extern
+def unix_time() -> Option[int]
+
+/// Suspends the task for `seconds` of time-source time. Traps with InvalidArgument if seconds is negative or NaN.
+@public
+@extern
+async def sleep(seconds: float)
+
+/// Suspends the task until the next `vm.run_tasks` pass (one game tick).
+@public
+@extern
+async def yield_now()
+
+/// Runs `f` as a child task. Returns None, after cancelling the child, if it has not finished within `seconds`.
+@public
+@extern
+async def with_timeout[T](seconds: float, f: async fn() -> T) -> Option[T]
+
+/// Measures elapsed time-source time.
+@public
+class Stopwatch:
+    @private
+    attr started: float = 0.0
+
+    /// Starts measuring now.
+    @public
+    @constructor
+    def start(self):
+        self.started = now()
+
+    /// Seconds since start or the last restart.
+    @public
+    def elapsed(self) -> float:
+        return now() - self.started
+
+    /// Returns the elapsed time and starts measuring again.
+    @public
+    def restart(let self) -> float:
+        const current = now()
+        const lap = current - self.started
+        self.started = current
+        return lap

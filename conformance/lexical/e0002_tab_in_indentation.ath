@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.indentation
+
+def f():
+	pass  //~ ERROR E0002

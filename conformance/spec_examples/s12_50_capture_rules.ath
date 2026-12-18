@@ -1,0 +1,11 @@
+//@ kind: check-pass
+//@ spec: SPEC 12
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 12 (Capture Rules), line 1962.
+
+def track(let visited: Set[int], task: Task[void], id: int):
+    task.on_done(fn(r): visited.remove(id))     // valid: 'visited' is never reassigned
+
+def reset_and_track(let visited: Set[int], task: Task[void], id: int):
+    task.on_done(fn(r): visited.remove(id))     // compile-time error: see the reassignment below
+    visited = {}                                // reassignment of a captured 'let' parameter

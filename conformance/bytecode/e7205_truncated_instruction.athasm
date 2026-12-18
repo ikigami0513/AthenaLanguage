@@ -1,0 +1,9 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 6
+//@ reject: E7205
+// PushInt followed by 1 byte instead of 8.
+module test.truncated
+
+function main stack=1
+    ReturnVoid
+    .bytes 0x14 0x01

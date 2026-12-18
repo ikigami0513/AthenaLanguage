@@ -1,0 +1,8 @@
+//@ kind: warn
+//@ spec: SPEC 3.unused-values
+
+def find() -> Option[int]:
+    return Some(1)
+
+def main():
+    find()  //~ WARN W0001

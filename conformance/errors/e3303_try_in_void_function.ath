@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 2
+
+def load() -> Result[int, Error]:
+    return Ok(1)
+
+def f():
+    const n = try load()  //~ ERROR E3303

@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 3
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 3 (Cleanup: `defer` and `errdefer`), line 587.
+
+async def cutscene(player: PlayerHandle) -> Result[void, Error]:
+    player.set_input_locked(true)
+    defer player.set_input_locked(false)      // always runs, even on cancellation
+
+    const actor = try spawn_actor("elder")
+    errdefer:
+        actor.despawn()                       // only if the cutscene fails or is cancelled
+
+    await play_dialogue(actor, "intro")
+    try give_reward(player)
+    return Ok()

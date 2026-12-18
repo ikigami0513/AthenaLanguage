@@ -1,0 +1,34 @@
+//@ kind: check-pass
+//@ spec: SPEC 4, SPEC 8
+// Extracted from the tutorial v1.5, chapter 4.
+
+struct Vec2:
+    @public
+    attr x: float = 0.0
+    @public
+    attr y: float = 0.0
+
+    @public
+    @constructor
+    def new(self, x: float, y: float):
+        self.x = x
+        self.y = y
+
+comptime ORIGIN: Vec2 = Vec2(x = 0.0, y = 0.0)
+
+@no_memberwise
+struct Direction:
+    @private
+    attr x: float
+    @private
+    attr y: float
+
+    @public
+    @constructor
+    def towards(self, dx: float, dy: float):
+        const len = (dx * dx + dy * dy).sqrt()
+        self.x = dx / len
+        self.y = dy / len
+
+@public(get)
+let online_count: int = 0

@@ -1,0 +1,12 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.overrides
+
+class Base:
+    @public
+    def name(self) -> str:
+        return "base"
+
+class Child(Base):
+    @public
+    def name(self) -> str:  //~ ERROR E2209
+        return "child"

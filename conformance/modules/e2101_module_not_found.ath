@@ -1,0 +1,4 @@
+//@ kind: compile-fail
+//@ spec: SPEC 10.module-paths
+
+import quests.missing  //~ ERROR E2101

@@ -1,0 +1,18 @@
+//@ kind: check-pass
+//@ spec: SPEC 11
+// Extracted from the tutorial v1.5, chapter 13.
+// Top-level statements of the original example were moved into `example()`.
+
+struct Pair[A, B]:
+    @public
+    attr first: A
+    @public
+    attr second: B
+
+    @public
+    def map_first[C](self, f: fn(A) -> C) -> Pair[C, B]:
+        return Pair(first = f(self.first), second = self.second)
+
+
+def example():
+    const p = Pair(first = 3, second = "potions").map_first(fn(n): n * 2)

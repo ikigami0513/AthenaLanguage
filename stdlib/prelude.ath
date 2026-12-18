@@ -1,0 +1,716 @@
+// File: stdlib/prelude.ath (module: std.prelude)
+//
+// Declarations of the prelude (SPEC Section 0, "Built-in Prelude"). Every @public symbol of this
+// module is visible in every module without an import, and cannot be shadowed.
+//
+// `@intrinsic` (allowed only in the toolchain's `stdlib/` files, SPEC Section 0) marks a declaration implemented by
+// the compiler and the VM: its body is absent, and its behavior is given by SPEC Sections 0, 7,
+// and 13 and by the builtin table of BYTECODE Section 8.3. Intrinsic declarations are type-checked
+// from the caller's side exactly like ordinary ones.
+//
+// The methods of the primitive types (`int`, `float`, `bool`, `char`, `str`) are not declared
+// here: their names are keywords, and their methods are listed in SPEC Sections 0 and 7.
+
+from std.reflect import ReflectObject
+
+
+// ---------------------------------------------------------------------------------------------
+// Intrinsic functions
+// ---------------------------------------------------------------------------------------------
+
+/// Writes the value's text and a newline to the host's output (stdout in the standalone CLI).
+@public
+@intrinsic
+def print[T: Printable](value: T)
+
+
+/// Raises `VmTrap::AssertionFailed(msg)` if `cond` is false. Removed by `--release`, condition
+/// included.
+@public
+@intrinsic
+def assert(cond: bool, msg: str)
+
+
+/// Always raises `VmTrap::Unreachable(msg)`. Never removed.
+@public
+@intrinsic
+def unreachable(msg: str) -> never
+
+
+// ---------------------------------------------------------------------------------------------
+// Ordering and task errors
+// ---------------------------------------------------------------------------------------------
+
+/// Result of a comparison.
+@public
+enum Ordering:
+    Less = -1
+    Equal = 0
+    Greater = 1
+
+
+/// Why a task ended without a value.
+@public
+enum TaskError:
+    Cancelled = 10
+    Trapped(message: str) = 20
+
+    impl Printable:
+        @public
+        def to_str(self) -> str:
+            return match self:
+                TaskError.Cancelled: "task cancelled"
+                TaskError.Trapped(message): f"task trapped: {message}"
+
+    impl Error:
+        pass
+
+
+// ---------------------------------------------------------------------------------------------
+// Traits
+// ---------------------------------------------------------------------------------------------
+
+/// Types that have a text form, used by `print` and f-strings.
+@public
+trait Printable:
+    def to_str(self) -> str
+
+
+/// Overrides `==` and `!=`. Implementing it requires implementing `Hashable` too.
+@public
+trait Equatable:
+    def equals(self, other: Self) -> bool
+
+
+/// Hash used by `Dict` and `Set`; depends on the VM's hash seed.
+@public
+trait Hashable:
+    def hash(self) -> int
+
+
+/// Total order; enables `<`, `<=`, `>`, `>=`.
+@public
+trait Comparable:
+    def compare(self, other: Self) -> Ordering
+
+
+/// Deep copy.
+@public
+trait Cloneable:
+    def clone(self) -> Self
+
+
+/// Enables `for x in value`; elements follow the receiver's access mode.
+@public
+trait Iterable[T]:
+    def iter(self) -> Generator[self T]
+
+
+/// Enables `for let x in value` on value-type elements, through stable slots.
+@public
+trait IterableMut[T]: Iterable[T]:
+    def slot_count(self) -> int
+    def slot_get(self, i: int) -> self T
+    def slot_set(let self, i: int, value: T)
+
+
+/// Conversion used by `try` to convert error types.
+@public
+trait From[E]:
+    @static
+    def from_value(value: E) -> Self
+
+
+/// Error values. `str` implements it.
+@public
+trait Error: Printable:
+    def cause(self) -> Option[Error]:
+        return None
+
+
+/// `a + b`.
+@public
+trait Add[R, O]:
+    def add(self, rhs: R) -> O
+
+
+/// `a - b`.
+@public
+trait Sub[R, O]:
+    def sub(self, rhs: R) -> O
+
+
+/// `a * b`.
+@public
+trait Mul[R, O]:
+    def mul(self, rhs: R) -> O
+
+
+/// `a / b`.
+@public
+trait Div[R, O]:
+    def div(self, rhs: R) -> O
+
+
+/// `-a`.
+@public
+trait Neg:
+    def neg(self) -> Self
+
+
+/// `a += b`, in place.
+@public
+trait AddAssign[R]:
+    def add_assign(let self, rhs: R)
+
+
+/// `a -= b`, in place.
+@public
+trait SubAssign[R]:
+    def sub_assign(let self, rhs: R)
+
+
+/// `a *= b`, in place.
+@public
+trait MulAssign[R]:
+    def mul_assign(let self, rhs: R)
+
+
+/// `a /= b`, in place.
+@public
+trait DivAssign[R]:
+    def div_assign(let self, rhs: R)
+
+
+/// Checked after reflective construction (`std.reflect.construct`).
+@public
+trait Validatable:
+    def validate(self) -> Result[void, Error]
+
+
+/// Custom migration of live values during hot reload.
+@public
+trait Migratable:
+    @static
+    def migrate(old: ReflectObject) -> Result[Self, Error]
+
+
+// ---------------------------------------------------------------------------------------------
+// Option and Result
+// ---------------------------------------------------------------------------------------------
+//
+// The variants `Some`, `None`, `Ok`, and `Err` are also bound without qualification.
+
+/// An optional value.
+@public
+@intrinsic
+enum Option[T]:
+    None = 0
+    Some(value: T) = 1
+
+    @public
+    def is_some(self) -> bool
+
+    @public
+    def is_none(self) -> bool
+
+    /// `Ok(v)` for `Some(v)`, `Err(err)` for `None`.
+    @public
+    def ok_or[E](self, err: E) -> Result[self T, E]
+
+    @public
+    def map[U](self, f: fn(self T) -> U) -> Option[U]
+
+    @public
+    def and_then[U](self, f: fn(self T) -> Option[U]) -> Option[U]
+
+    @public
+    def unwrap_or(self, fallback: T) -> self T
+
+    @public
+    def unwrap_or_else(self, f: fn() -> T) -> self T
+
+
+/// The outcome of an operation that can fail.
+@public
+@intrinsic
+enum Result[T, E]:
+    Ok(value: T) = 0
+    Err(error: E) = 1
+
+    @public
+    def is_ok(self) -> bool
+
+    @public
+    def is_err(self) -> bool
+
+    @public
+    def ok(self) -> Option[self T]
+
+    @public
+    def err(self) -> Option[self E]
+
+    @public
+    def map[U](self, f: fn(self T) -> U) -> Result[U, E]
+
+    @public
+    def map_err[F](self, f: fn(self E) -> F) -> Result[T, F]
+
+    @public
+    def and_then[U](self, f: fn(self T) -> Result[U, E]) -> Result[U, E]
+
+    @public
+    def unwrap_or(self, fallback: T) -> self T
+
+    @public
+    def unwrap_or_else(self, f: fn(self E) -> T) -> self T
+
+
+// ---------------------------------------------------------------------------------------------
+// Collections
+// ---------------------------------------------------------------------------------------------
+//
+// Constraints written "Requires" in a doc comment apply to one method only. They are intrinsic:
+// user generic types cannot declare such per-method constraints in v1.
+
+/// Growable reference list. Literal: `[a, b, c]`.
+@public
+@intrinsic
+class List[T]:
+    @public
+    @static
+    def with_capacity(n: int) -> List[T]
+
+    @public
+    def len(self) -> int
+
+    @public
+    def is_empty(self) -> bool
+
+    @public
+    def get(self, i: int) -> Option[self T]
+
+    @public
+    def first(self) -> Option[self T]
+
+    @public
+    def last(self) -> Option[self T]
+
+    @public
+    def push(let self, x: T)
+
+    @public
+    def pop(let self) -> Option[T]
+
+    /// Traps with `IndexOutOfBounds` if `i > len()`.
+    @public
+    def insert(let self, i: int, x: T)
+
+    /// Traps with `IndexOutOfBounds`.
+    @public
+    def remove(let self, i: int) -> T
+
+    @public
+    def extend(let self, other: Slice[T])
+
+    @public
+    def clear(let self)
+
+    @public
+    def contains(self, x: T) -> bool
+
+    @public
+    def index_of(self, x: T) -> Option[int]
+
+    @public
+    def find(self, f: fn(self T) -> bool) -> Option[self T]
+
+    @public
+    def any(self, f: fn(self T) -> bool) -> bool
+
+    @public
+    def all(self, f: fn(self T) -> bool) -> bool
+
+    @public
+    def filter(self, f: fn(self T) -> bool) -> self List[T]
+
+    @public
+    def map[U](self, f: fn(self T) -> U) -> List[U]
+
+    /// Requires `T: Comparable`.
+    @public
+    def min(self) -> Option[self T]
+
+    /// Requires `T: Comparable`.
+    @public
+    def max(self) -> Option[self T]
+
+    /// Stable. Requires `T: Comparable`.
+    @public
+    def sort(let self)
+
+    /// Stable.
+    @public
+    def sort_by(let self, f: fn(const T, const T) -> Ordering)
+
+    @public
+    def reverse(let self)
+
+    /// Requires `T = str`.
+    @public
+    def join(self, sep: str) -> str
+
+    @public
+    def enumerate(self) -> Generator[(int, self T)]
+
+    @public
+    def zip[U](self, other: Slice[U]) -> Generator[(self T, U)]
+
+    impl Iterable[T]:
+        @public
+        def iter(self) -> Generator[self T]
+
+    impl IterableMut[T]:
+        @public
+        def slot_count(self) -> int
+
+        @public
+        def slot_get(self, i: int) -> self T
+
+        @public
+        def slot_set(let self, i: int, value: T)
+
+
+/// Insertion-ordered reference map. Literal: `{k: v}`.
+@public
+@intrinsic
+class Dict[K: Hashable, V]:
+    @public
+    def len(self) -> int
+
+    @public
+    def is_empty(self) -> bool
+
+    @public
+    def get(self, k: K) -> Option[self V]
+
+    /// Returns the previous value.
+    @public
+    def insert(let self, k: K, v: V) -> Option[V]
+
+    /// Keeps the insertion order of the other keys.
+    @public
+    def remove(let self, k: K) -> Option[V]
+
+    @public
+    def contains_key(self, k: K) -> bool
+
+    @public
+    def clear(let self)
+
+    @public
+    def keys(self) -> Generator[self K]
+
+    @public
+    def values(self) -> Generator[self V]
+
+    @public
+    def items(self) -> Generator[(self K, self V)]
+
+    impl Iterable[(K, V)]:
+        @public
+        def iter(self) -> Generator[(self K, self V)]
+
+
+/// Insertion-ordered reference set. Literal: `{a, b}`.
+@public
+@intrinsic
+class Set[T: Hashable]:
+    @public
+    def len(self) -> int
+
+    @public
+    def is_empty(self) -> bool
+
+    /// `true` if `x` was not present.
+    @public
+    def insert(let self, x: T) -> bool
+
+    /// `true` if `x` was present.
+    @public
+    def remove(let self, x: T) -> bool
+
+    @public
+    def contains(self, x: T) -> bool
+
+    @public
+    def clear(let self)
+
+    @public
+    def union(self, other: const Set[T]) -> Set[T]
+
+    @public
+    def intersection(self, other: const Set[T]) -> Set[T]
+
+    @public
+    def difference(self, other: const Set[T]) -> Set[T]
+
+    @public
+    def is_subset(self, other: const Set[T]) -> bool
+
+    impl Iterable[T]:
+        @public
+        def iter(self) -> Generator[self T]
+
+
+/// Fixed-size value collection, copied on assignment. Literal: `[a, b, c]`.
+@public
+@intrinsic
+struct Array[T, comptime N: int]:
+    @public
+    @static
+    def filled(v: T) -> Array[T, N]
+
+    @public
+    @static
+    def from_fn(f: fn(int) -> T) -> Array[T, N]
+
+    @public
+    def len(self) -> int
+
+    @public
+    def get(self, i: int) -> Option[self T]
+
+    @public
+    def contains(self, x: T) -> bool
+
+    @public
+    def index_of(self, x: T) -> Option[int]
+
+    @public
+    def find(self, f: fn(self T) -> bool) -> Option[self T]
+
+    @public
+    def any(self, f: fn(self T) -> bool) -> bool
+
+    @public
+    def all(self, f: fn(self T) -> bool) -> bool
+
+    /// Requires `T: Comparable`.
+    @public
+    def min(self) -> Option[self T]
+
+    /// Requires `T: Comparable`.
+    @public
+    def max(self) -> Option[self T]
+
+    /// Stable. Requires `T: Comparable`.
+    @public
+    def sort(let self)
+
+    @public
+    def sort_by(let self, f: fn(const T, const T) -> Ordering)
+
+    @public
+    def reverse(let self)
+
+    @public
+    def enumerate(self) -> Generator[(int, self T)]
+
+    @public
+    def to_list(self) -> self List[T]
+
+    impl Iterable[T]:
+        @public
+        def iter(self) -> Generator[self T]
+
+    impl IterableMut[T]:
+        @public
+        def slot_count(self) -> int
+
+        @public
+        def slot_get(self, i: int) -> self T
+
+        @public
+        def slot_set(let self, i: int, value: T)
+
+
+/// Non-escaping view of part of a `List` or an `Array` (SPEC Section 7). Created by `c[a..b]`, or
+/// implicitly from a `List` or `Array` argument.
+@public
+@intrinsic
+struct Slice[T]:
+    @public
+    def len(self) -> int
+
+    @public
+    def get(self, i: int) -> Option[self T]
+
+    @public
+    def contains(self, x: T) -> bool
+
+    @public
+    def index_of(self, x: T) -> Option[int]
+
+    @public
+    def find(self, f: fn(self T) -> bool) -> Option[self T]
+
+    @public
+    def any(self, f: fn(self T) -> bool) -> bool
+
+    @public
+    def all(self, f: fn(self T) -> bool) -> bool
+
+    /// Requires `T: Comparable`.
+    @public
+    def min(self) -> Option[self T]
+
+    /// Requires `T: Comparable`.
+    @public
+    def max(self) -> Option[self T]
+
+    /// Stable. Requires `T: Comparable`.
+    @public
+    def sort(let self)
+
+    @public
+    def sort_by(let self, f: fn(const T, const T) -> Ordering)
+
+    @public
+    def reverse(let self)
+
+    @public
+    def enumerate(self) -> Generator[(int, self T)]
+
+    @public
+    def to_list(self) -> self List[T]
+
+    impl Iterable[T]:
+        @public
+        def iter(self) -> Generator[self T]
+
+    impl IterableMut[T]:
+        @public
+        def slot_count(self) -> int
+
+        @public
+        def slot_get(self, i: int) -> self T
+
+        @public
+        def slot_set(let self, i: int, value: T)
+
+
+/// Range of `int` or `char`, produced by `a..b` and `a..=b`. Pure value type.
+@public
+@intrinsic
+struct Range[T]:
+    /// Same elements in reverse order.
+    @public
+    def rev(self) -> Range[T]
+
+    /// Every `n`-th element; traps with `InvalidArgument` if `n <= 0`.
+    @public
+    def step_by(self, n: int) -> Range[T]
+
+    @public
+    def contains(self, x: T) -> bool
+
+    @public
+    def len(self) -> int
+
+    @public
+    def is_empty(self) -> bool
+
+    @public
+    def start(self) -> T
+
+    @public
+    def end(self) -> T
+
+    @public
+    def is_inclusive(self) -> bool
+
+    impl Iterable[T]:
+        @public
+        def iter(self) -> Generator[T]
+
+
+// ---------------------------------------------------------------------------------------------
+// Cells, weak references, generators, and tasks
+// ---------------------------------------------------------------------------------------------
+
+/// Interior mutability: callable through readonly views; values never come out mutable.
+@public
+@intrinsic
+class Cell[T]:
+    @public
+    @static
+    def new(value: T) -> Cell[T]
+
+    @public
+    def get(self) -> const T
+
+    @public
+    def set(self, value: T)
+
+    /// Stores `value` and returns the previous one.
+    @public
+    def replace(self, value: T) -> const T
+
+
+/// Reference to a class instance that does not keep it alive.
+@public
+@intrinsic
+class Weak[T]:
+    /// On a readonly `target`, produces a `Weak[const T]`.
+    @public
+    @static
+    def of(target: T) -> Weak[T]
+
+    /// `None` once the target is collected.
+    @public
+    def get(self) -> Option[T]
+
+
+/// Lazy sequence produced by a function containing `yield`.
+@public
+@intrinsic
+class Generator[T]:
+    /// Runs the generator to its next `yield`; `None` once it has returned. Callable through a
+    /// readonly view (interior mutability, SPEC Section 13).
+    @public
+    def next(self) -> Option[T]
+
+    impl Iterable[T]:
+        @public
+        def iter(self) -> Generator[T]
+
+
+/// Handle of a task created by `spawn`.
+@public
+@intrinsic
+class Task[T]:
+    @public
+    def is_done(self) -> bool
+
+    /// Requests cancellation; no effect on a finished task.
+    @public
+    def cancel(self)
+
+    /// Runs `f` once the task ends, whatever the outcome.
+    @public
+    def on_done(self, f: fn(Result[T, TaskError]) -> void)
+
+    @public
+    async def join(self) -> Result[T, TaskError]
+
+    /// Waits for the first task to finish, cancels the others. Traps with `InvalidArgument` on an
+    /// empty list.
+    @public
+    @static
+    async def race(tasks: List[Task[T]]) -> (int, Result[T, TaskError])
+
+    /// Waits for every task; results keep the order of `tasks`.
+    @public
+    @static
+    async def all(tasks: List[Task[T]]) -> List[Result[T, TaskError]]

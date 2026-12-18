@@ -1,0 +1,22 @@
+//@ kind: check-pass
+//@ spec: SPEC 10, SPEC 16
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 16.
+
+// scripts/quests/reward.ath
+from std.time import sleep
+from std.testing import advance_time              // retiré du build
+from host.world import PlayerHandle
+
+@public
+async def pay_after_delay(let player: PlayerHandle, amount: int) -> Result[void, Error]:
+    await sleep(2.0)
+    return player.give_gold(amount)
+
+@test
+async def pays_after_two_seconds():
+    let player = PlayerHandle.fake()
+    const task = spawn pay_after_delay(let player, 50)
+    advance_time(2.0)
+    _ = await task.join()
+    assert(player.gold == 50, "la récompense doit être versée")

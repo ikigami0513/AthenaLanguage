@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.integer-literals
+
+def f():
+    const n = 0x  //~ ERROR E0011

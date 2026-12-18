@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.traits
+
+struct Label:
+    impl Printable:
+        def to_str(self) -> str:
+            return "label"
+        def extra(self) -> int:  //~ ERROR E3104
+            return 1

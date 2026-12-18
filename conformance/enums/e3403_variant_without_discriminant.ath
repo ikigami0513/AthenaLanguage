@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.discriminants, B18
+
+enum State:
+    Locked = 10
+    Active  //~ ERROR E3403

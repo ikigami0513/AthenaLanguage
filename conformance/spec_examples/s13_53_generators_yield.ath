@@ -1,0 +1,33 @@
+//@ kind: check-pass
+//@ spec: SPEC 13
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 13 (Generators (`yield`)), line 2063.
+
+from host.time import wait_seconds, ask_choice
+from std.time import with_timeout
+
+async def boss_intro(let boss: Npc, player: PlayerHandle) -> Result[void, Error]:
+    boss.say("You should not have come.")
+    boss.set_invulnerable(true)
+    defer boss.set_invulnerable(false)
+    await wait_seconds(2.0)
+
+    const choices: List[str] = ["Flee", "Fight"]
+    const answer = await with_timeout(10.0, async fn(): await ask_choice(player, choices))
+    match answer:
+        Some(0):
+            player.teleport_to_town()
+        _:
+            boss.start_fight(player)
+    return Ok()
+
+def neighbors(x: int, y: int) -> Generator[(int, int)]:
+    for dx in -1..=1:
+        for dy in -1..=1:
+            if dx != 0 or dy != 0:
+                yield (x + dx, y + dy)
+
+@public
+def on_enter_arena(player: PlayerHandle):
+    let boss = Npc.default()
+    _ = spawn boss_intro(let boss, player)

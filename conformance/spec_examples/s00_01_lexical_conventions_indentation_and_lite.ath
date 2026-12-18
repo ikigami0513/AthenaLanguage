@@ -1,0 +1,21 @@
+//@ kind: check-pass
+//@ spec: SPEC 0
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 0 (Lexical Conventions, Indentation, and Literals), line 99.
+// Top-level statements of the original example were moved into `example()`.
+
+def intro(name: str) -> str:
+    return f"""
+        Welcome, {name}.
+        The citadel awaits.
+        """
+// intro("Aria") == "Welcome, Aria.\nThe citadel awaits.\n"
+
+def roster(names: List[str]) -> str:
+    const sep = ", "
+    return f"Party: {names.join(sep)}"
+    // f"Party: {names.join(", ")}"     // compile-time error: '"' inside an f-string expression
+
+
+def example():
+    const pattern = r"\d+\.\d+"

@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13.async
+
+async def fetch() -> int:
+    return 1
+
+async def f():
+    const n = fetch()  //~ ERROR E5001

@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.decorators
+
+@constructor  //~ ERROR E2202
+def f():
+    pass

@@ -1,0 +1,17 @@
+// File: stdlib/testing.ath (module: std.testing)
+
+/// Advances the test clock by `seconds`, then runs every task whose deadline has passed, in deadline order.
+/// Traps with InvalidArgument if seconds is negative or NaN.
+@public
+@extern
+def advance_time(seconds: float)
+
+/// Runs scheduled tasks until none can make progress, without moving the clock.
+@public
+@extern
+def run_pending()
+
+/// Current value of the test clock.
+@public
+@extern
+def now() -> float

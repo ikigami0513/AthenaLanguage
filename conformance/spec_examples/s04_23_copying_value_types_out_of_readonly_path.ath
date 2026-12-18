@@ -1,0 +1,14 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 4 (Copying Value Types Out of Readonly Paths), line 800.
+
+struct Loadout:
+    @public
+    attr slots: List[int]
+
+def equip(src: Loadout):
+    const view = src           // Valid: stays readonly
+    // let edit = src          // Compile-time error: impure value copied out of a readonly path
+    let edit = src.clone()     // Valid: independent deep copy
+    edit.slots.push(42)

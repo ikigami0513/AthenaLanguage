@@ -1,0 +1,8 @@
+//@ kind: bytecode-reject
+//@ spec: SECURITY 3.3
+//@ reject: E7105
+// 70 000 locals exceed the limit of 2^16.
+module test.too_many_locals
+
+function main locals=70000 stack=1
+    ReturnVoid

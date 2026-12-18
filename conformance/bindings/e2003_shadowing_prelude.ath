@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.prelude
+
+def f():
+    const print = 3  //~ ERROR E2003

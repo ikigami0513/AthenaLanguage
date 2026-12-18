@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.patterns
+
+def f(n: int) -> int:
+    return match n:
+        "one": 1  //~ ERROR E3405
+        _: 0

@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.assignment
+
+def g() -> int:
+    return 1
+
+def f():
+    g() = 3  //~ ERROR E1011

@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.module-state, B22
+
+let total: int = 0
+
+def add(let n: int):
+    n += 1
+
+def f():
+    add(let total)  //~ ERROR E4008

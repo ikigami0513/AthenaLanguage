@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 5.labels
+
+def f():
+    for i in 0..3:
+        break rows  //~ ERROR E2008

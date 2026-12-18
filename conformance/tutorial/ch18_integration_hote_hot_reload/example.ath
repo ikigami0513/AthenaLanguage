@@ -1,0 +1,15 @@
+//@ kind: check-pass
+//@ spec: SPEC 15
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 18.
+
+let handlers: List[fn(Event) -> void] = []
+
+@public
+def subscribe(handler: fn(Event) -> void):
+    handlers.push(handler)
+
+@on_reload
+def rebind():
+    handlers.clear()
+    subscribe(on_player_join)

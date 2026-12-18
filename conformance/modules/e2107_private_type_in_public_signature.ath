@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 10.private-in-public
+
+struct Secret:
+    attr value: int = 0
+
+@public
+def leak() -> Secret:  //~ ERROR E2107
+    return Secret()

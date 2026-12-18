@@ -1,0 +1,65 @@
+//@ kind: check-pass
+//@ spec: SPEC 13, SPEC 16
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 19.
+
+// scripts/quests/herbs.ath
+from std.json import encode, decode, parse, stringify
+from std.time import with_timeout
+from std.testing import run_pending                // retiré du build
+from host.world import PlayerHandle, load_save, store_save, ask_choice, saved
+from quests.types import Step, Progress
+
+comptime QUEST_ID: str = "herbs"
+comptime HERBS_NEEDED: int = 5
+comptime REWARD_GOLD: int = 50
+
+let in_dialogue: Set[int] = {}
+
+def load(player: PlayerHandle) -> Result[Progress, Error]:
+    const text = load_save(player.id(), QUEST_ID) else:
+        return Ok(Progress())
+    return decode[Progress](try parse(text))
+
+def save(player: PlayerHandle, progress: Progress) -> Result[void, Error]:
+    const text = try stringify(try encode(progress))
+    return store_save(player.id(), QUEST_ID, text)
+
+async def elder_dialogue(let player: PlayerHandle) -> Result[void, Error]:
+    player.set_input_locked(true)
+    defer player.set_input_locked(false)
+
+    let progress = try load(player)
+    match progress.step:
+        Step.NotStarted:
+            const choices: List[str] = ["Accepter", "Refuser"]
+            const answer = await with_timeout(30.0, async fn(): await ask_choice(player, choices))
+            if answer == Some(0):
+                progress.step = Step.Collect(item = "herb", needed = HERBS_NEEDED)
+        Step.Collect(item = item, needed = needed):
+            if player.count_item(item) >= needed:
+                try player.take_items(item, needed)
+                try player.give_gold(REWARD_GOLD)
+                progress.step = Step.Done
+        Step.Done:
+            pass
+
+    try save(player, progress)
+    return Ok()
+
+@public
+def on_talk_to_elder(let player: PlayerHandle):
+    const id = player.id()
+    if not in_dialogue.insert(id):
+        return
+    const task = spawn elder_dialogue(let player)
+    task.on_done(fn(result): in_dialogue.remove(id))
+
+@test
+def accepting_starts_collect() -> Result[void, Error]:
+    let player = PlayerHandle.fake()
+    on_talk_to_elder(let player)
+    run_pending()
+    const progress = try decode[Progress](try parse(saved[player.id()]))
+    assert(progress.step.discriminant() == 20, "la quête doit passer à Collect")
+    return Ok()

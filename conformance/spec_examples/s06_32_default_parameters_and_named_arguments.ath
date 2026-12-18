@@ -1,0 +1,34 @@
+//@ kind: check-pass
+//@ spec: SPEC 6
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 6 (Default Parameters and Named Arguments), line 1194.
+
+trait Attacker:
+    @public
+    def strike(self, target_id: int, critical: bool = false) -> int
+
+class Rogue:
+    @public
+    @constructor
+    def create(self):
+        pass
+
+    @public
+    @static
+    def base_damage() -> int:
+        return 25
+
+    impl Attacker:
+        def strike(self, target_id: int, critical: bool = false) -> int:
+            return if critical: Rogue.base_damage() * 2 else: Rogue.base_damage()
+
+def teleport(let hero: Npc, to: Vec2 = Vec2.new(0.0, 0.0), delay: float = 0.0):
+    pass
+
+def spawn_wave(count: int, spacing: float = 64.0 / (count as float)):
+    pass
+
+def main():
+    const rogue = Rogue.create()
+    const dmg = rogue.strike(critical = true, target_id = 42)
+    print(dmg)

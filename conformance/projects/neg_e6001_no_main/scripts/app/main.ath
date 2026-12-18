@@ -1,0 +1,3 @@
+// The entry module declares no main.  //~ ERROR E6001
+def helper():
+    pass

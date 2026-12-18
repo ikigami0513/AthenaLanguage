@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.no-memberwise, C1
+
+@no_memberwise
+struct Direction:  //~ ERROR E3203
+    @private
+    attr x: float = 0.0

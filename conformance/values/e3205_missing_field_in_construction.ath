@@ -1,0 +1,11 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.memberwise
+
+struct Point:
+    @public
+    attr x: float
+    @public
+    attr y: float
+
+def f():
+    const p = Point(x = 1.0)  //~ ERROR E3205

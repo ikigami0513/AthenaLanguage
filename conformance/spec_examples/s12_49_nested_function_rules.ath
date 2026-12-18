@@ -1,0 +1,19 @@
+//@ kind: check-pass
+//@ spec: SPEC 12
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 12 (Nested Function Rules), line 1938.
+
+def count_nodes(root: Node) -> int:
+    def walk(n: Node) -> int:
+        let total = 1
+        for child in n.children:
+            total += walk(child)       // valid: direct recursion
+        return total
+    return walk(root)
+
+// def parity(n: int) -> bool:
+//     def is_even(k: int) -> bool:
+//         return if k == 0: true else: is_odd(k - 1)    // compile-time error: 'is_odd' used before its declaration
+//     def is_odd(k: int) -> bool:
+//         return if k == 0: false else: is_even(k - 1)
+//     return is_even(n)

@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 0
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 3.
+// Top-level statements of the original example were moved into `example()`.
+
+async def example():
+    const speed = 3.7
+    const capped = speed.min(2.5)                  // ordre total
+    const alive = (hp > 0) as int
+    const chunk = world_x.div_euclid(16)
+
+    if await confirm(player, "Partir ?"):         // await sans parenthèses : condition complète
+        leave_zone(player)
+
+    const target = find_target() else return      // return : type never

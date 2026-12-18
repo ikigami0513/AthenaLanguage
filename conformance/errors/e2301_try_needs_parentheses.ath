@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.effect-parenthesization
+
+def load() -> Result[int, Error]:
+    return Ok(1)
+
+def f() -> Result[int, Error]:
+    const sum = try load() + 1  //~ ERROR E2301
+    return Ok(sum)

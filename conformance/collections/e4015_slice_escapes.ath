@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 7.slices-non-escaping
+
+def head(items: List[int]) -> Slice[int]:
+    return items[0..1]  //~ ERROR E4015

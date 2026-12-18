@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4
+
+def f():
+    print(unknown_name)  //~ ERROR E2001

@@ -1,0 +1,14 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.arithmetic-traits
+
+struct V:
+    @public
+    attr x: int = 0
+
+    impl Add[V, V]:
+        def add(self, rhs: V) -> V:
+            return V(x = self.x + rhs.x)
+
+    impl Add[V, V]:  //~ ERROR E3108
+        def add(self, rhs: V) -> V:
+            return V(x = self.x - rhs.x)

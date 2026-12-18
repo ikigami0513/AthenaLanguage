@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.no-truthiness
+
+def f():
+    if 1:  //~ ERROR E3003
+        pass

@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.readonly-views
+
+def f(items: List[int]):
+    items.push(1)  //~ ERROR E4003

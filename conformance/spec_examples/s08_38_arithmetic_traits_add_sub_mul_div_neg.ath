@@ -1,0 +1,33 @@
+//@ kind: check-pass
+//@ spec: SPEC 8
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 8 (Arithmetic Traits (`Add`, `Sub`, `Mul`, `Div`, `Neg`)), line 1508.
+// Top-level statements of the original example were moved into `example()`.
+
+class Money:
+    @public(get)
+    attr cents: int = 0
+
+    @public
+    @constructor
+    def of(self, cents: int):
+        self.cents = cents
+
+    impl Add[Money, Money]:
+        def add(self, rhs: Money) -> Money:
+            return Money.of(self.cents + rhs.cents)
+
+    impl Mul[int, Money]:
+        def mul(self, rhs: int) -> Money:
+            return Money.of(self.cents * rhs)
+
+    impl AddAssign[Money]:
+        def add_assign(let self, rhs: Money):
+            self.cents += rhs.cents
+
+
+def example():
+    let wallet = Money.of(500)
+    const shared = wallet
+    wallet += Money.of(250) * 2      // in place: wallet and shared both hold 1000
+    const total = wallet + Money.of(1)   // a new object; wallet is unchanged

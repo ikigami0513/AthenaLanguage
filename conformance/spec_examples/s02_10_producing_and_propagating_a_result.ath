@@ -1,0 +1,15 @@
+//@ kind: check-pass
+//@ spec: SPEC 2
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 2 (Producing and Propagating a `Result`), line 473.
+
+def validate_level(level: int) -> Result[int, Error]:
+    if level <= 0:
+        return Err("Level must be strictly positive")
+    return Ok(level)
+
+def load_quest_level(quest_id: str) -> Result[int, Error]:
+    const raw_data = try fetch_quest_data(quest_id)  // Early return on Err
+    const parsed = try raw_data.parse_int()          // Early return on Err
+    const level = try validate_level(parsed)         // Early return on Err
+    return Ok(level)

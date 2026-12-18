@@ -1,0 +1,138 @@
+// File: stdlib/bytes.ath (module: std.bytes)
+
+/// Growable buffer of bytes. Compared and hashed by content.
+@public
+@extern
+class Bytes:
+    /// Empty buffer.
+    @public
+    @static
+    def new() -> Bytes
+
+    /// Empty buffer with room for `n` bytes. Traps with InvalidArgument if n < 0.
+    @public
+    @static
+    def with_capacity(n: int) -> Bytes
+
+    /// UTF-8 encoding of `text`.
+    @public
+    @static
+    def from_str(text: str) -> Bytes
+
+    /// Buffer from a list of byte values. Traps with InvalidArgument if a value is outside 0..=255.
+    @public
+    @static
+    def from_list(values: List[int]) -> Bytes
+
+    /// Decodes a hexadecimal string ("0aff"). Err on odd length or invalid digit.
+    @public
+    @static
+    def from_hex(text: str) -> Result[Bytes, Error]
+
+    /// Number of bytes.
+    @public
+    def len(self) -> int
+
+    /// True if the buffer is empty.
+    @public
+    def is_empty(self) -> bool
+
+    /// Byte at `i`, or None if out of bounds.
+    @public
+    def get(self, i: int) -> Option[int]
+
+    /// Replaces the byte at `i`. Traps with IndexOutOfBounds, or InvalidArgument if value is outside 0..=255.
+    @public
+    def set(let self, i: int, value: int)
+
+    /// Appends one byte. Traps with InvalidArgument if value is outside 0..=255.
+    @public
+    def push(let self, value: int)
+
+    /// Appends the content of another buffer.
+    @public
+    def extend(let self, other: Bytes)
+
+    /// Copy of the bytes in [start, end). Traps with IndexOutOfBounds.
+    @public
+    def copy_range(self, start: int, end: int) -> Bytes
+
+    /// Removes every byte.
+    @public
+    def clear(let self)
+
+    /// Reads an unsigned 8-bit value at `offset`.
+    @public
+    def read_u8(self, offset: int) -> Option[int]
+
+    /// Reads an unsigned 16-bit little-endian value.
+    @public
+    def read_u16_le(self, offset: int) -> Option[int]
+
+    /// Reads an unsigned 16-bit big-endian value.
+    @public
+    def read_u16_be(self, offset: int) -> Option[int]
+
+    /// Reads a signed 32-bit little-endian value.
+    @public
+    def read_i32_le(self, offset: int) -> Option[int]
+
+    /// Reads a signed 32-bit big-endian value.
+    @public
+    def read_i32_be(self, offset: int) -> Option[int]
+
+    /// Reads an unsigned 32-bit little-endian value.
+    @public
+    def read_u32_le(self, offset: int) -> Option[int]
+
+    /// Reads a signed 64-bit little-endian value.
+    @public
+    def read_i64_le(self, offset: int) -> Option[int]
+
+    /// Reads a 32-bit little-endian float, widened to float.
+    @public
+    def read_f32_le(self, offset: int) -> Option[float]
+
+    /// Reads a 64-bit little-endian float.
+    @public
+    def read_f64_le(self, offset: int) -> Option[float]
+
+    /// Appends a 16-bit little-endian value. Traps with InvalidArgument if it does not fit in 16 bits.
+    @public
+    def write_u16_le(let self, value: int)
+
+    /// Appends a signed 32-bit little-endian value. Traps with InvalidArgument if it does not fit.
+    @public
+    def write_i32_le(let self, value: int)
+
+    /// Appends an unsigned 32-bit little-endian value. Traps with InvalidArgument if it does not fit.
+    @public
+    def write_u32_le(let self, value: int)
+
+    /// Appends a 64-bit little-endian value.
+    @public
+    def write_i64_le(let self, value: int)
+
+    /// Appends a float narrowed to 32 bits, little-endian (round to nearest even).
+    @public
+    def write_f32_le(let self, value: float)
+
+    /// Appends a 64-bit little-endian float.
+    @public
+    def write_f64_le(let self, value: float)
+
+    /// Decodes the buffer as UTF-8.
+    @public
+    def to_str(self) -> Result[str, Error]
+
+    /// Lowercase hexadecimal representation ("0aff").
+    @public
+    def to_hex(self) -> str
+
+    /// Copies the bytes into a List[int].
+    @public
+    def to_list(self) -> List[int]
+
+    /// CRC-32 (IEEE 802.3) checksum of the buffer.
+    @public
+    def crc32(self) -> int

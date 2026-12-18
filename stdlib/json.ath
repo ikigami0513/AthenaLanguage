@@ -1,0 +1,118 @@
+// File: stdlib/json.ath (module: std.json)
+
+/// A JSON value.
+@public
+enum Json:
+    Null = 10
+    Bool(value: bool) = 20
+    Int(value: int) = 30
+    Float(value: float) = 40
+    Str(value: str) = 50
+    Seq(items: List[Json]) = 60
+    Object(fields: Dict[str, Json]) = 70
+
+    /// Value of `key` if this is an Object containing it, with the receiver's access mode.
+    @public
+    def get(self, key: str) -> Option[self Json]:
+        return match self:
+            Json.Object(fields): fields.get(key)
+            _: None
+
+    /// Element `i` if this is a Seq long enough, with the receiver's access mode.
+    @public
+    def at(self, i: int) -> Option[self Json]:
+        return match self:
+            Json.Seq(items): items.get(i)
+            _: None
+
+    /// The integer if this is an Int.
+    @public
+    def as_int(self) -> Option[int]:
+        return match self:
+            Json.Int(n): Some(n)
+            _: None
+
+    /// The number if this is a Float or an Int (converted).
+    @public
+    def as_float(self) -> Option[float]:
+        return match self:
+            Json.Float(x): Some(x)
+            Json.Int(n): Some(n as float)
+            _: None
+
+    /// The boolean if this is a Bool.
+    @public
+    def as_bool(self) -> Option[bool]:
+        return match self:
+            Json.Bool(b): Some(b)
+            _: None
+
+    /// The string if this is a Str.
+    @public
+    def as_str(self) -> Option[str]:
+        return match self:
+            Json.Str(s): Some(s)
+            _: None
+
+    /// True if this is Null.
+    @public
+    def is_null(self) -> bool:
+        return match self:
+            Json.Null: true
+            _: false
+
+/// Uses `key` instead of the field name in JSON (for keys that are Athena keywords, or renamed fields).
+@public
+@decorator
+struct JsonName:
+    @public
+    attr key: str
+
+/// Leaves the field out of `encode`; `decode` gives it its default value.
+/// The field must have a default value (compile-time error otherwise).
+@public
+@decorator
+struct JsonSkip:
+    pass
+
+/// Position and description of a parse error.
+@public
+struct JsonError:
+    @public
+    attr line: int
+    @public
+    attr column: int
+    @public
+    attr message: str
+
+    impl Printable:
+        def to_str(self) -> str:
+            return f"JSON error at {self.line}:{self.column}: {self.message}"
+
+    impl Error:
+        pass
+
+/// Parses a JSON document.
+@public
+@extern
+def parse(text: str) -> Result[Json, JsonError]
+
+/// Compact JSON text. Err if the value contains NaN or an infinity.
+@public
+@extern
+def stringify(value: Json) -> Result[str, Error]
+
+/// Indented JSON text (`indent` spaces per level).
+@public
+@extern
+def stringify_pretty(value: Json, indent: int = 2) -> Result[str, Error]
+
+/// Converts any script value to Json (requires std.reflect).
+@public
+@extern
+def encode[T](value: T) -> Result[Json, Error]
+
+/// Builds a value of type T from Json (requires std.reflect).
+@public
+@extern
+def decode[T](json: Json) -> Result[T, Error]

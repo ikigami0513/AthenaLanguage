@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: EBNF 1
+
+def f():
+    const s = "abc  //~ ERROR E0004

@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 16
+
+@test
+def checks_level(level: int):  //~ ERROR E6201
+    pass

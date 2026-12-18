@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 12.nested-functions
+
+def outer() -> int:
+    def a() -> int:
+        return b()  //~ ERROR E2005
+    def b() -> int:
+        return 1
+    return a()

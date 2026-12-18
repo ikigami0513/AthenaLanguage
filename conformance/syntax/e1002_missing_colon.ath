@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: EBNF 4
+
+def f()  //~ ERROR E1002
+    pass

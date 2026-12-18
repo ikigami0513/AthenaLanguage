@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: EBNF 2
+
+def f():
+def g():  //~ ERROR E1003
+    pass

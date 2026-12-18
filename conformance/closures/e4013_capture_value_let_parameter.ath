@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 12.forbidden-captures
+
+def f(let hp: int) -> fn() -> int:
+    return fn(): hp  //~ ERROR E4013

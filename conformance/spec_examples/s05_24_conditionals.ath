@@ -1,0 +1,16 @@
+//@ kind: check-pass
+//@ spec: SPEC 5
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 5 (Conditionals), line 829.
+// Top-level statements of the original example were moved into `example()`.
+
+def example():
+    const dmg = if is_crit: base * 2 else: base
+
+    const tier = (
+        if score > 90: "S"
+        elif score > 70: "A"
+        else: "B"
+    )
+
+    const bonus = if has_buff: (lookup("buff") else 0) else: 0

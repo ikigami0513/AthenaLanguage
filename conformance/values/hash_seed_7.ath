@@ -1,0 +1,15 @@
+//@ kind: run-pass
+//@ spec: SPEC 8.hash-algorithm
+//@ hash-seed: 7
+//@ stdout: -2406316495353932513
+//@ stdout: -1074616583848426399
+//@ stdout: 5092314898086138346
+//@ stdout: -6529025352767169896
+//@ stdout: -7183810161098553009
+
+def main():
+    print(42.hash())
+    print(true.hash())
+    print('a'.hash())
+    print("herb".hash())
+    print((1, "a").hash())

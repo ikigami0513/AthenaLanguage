@@ -1,0 +1,15 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.no-memberwise, C1
+
+@no_memberwise
+struct Direction:
+    @private
+    attr x: float
+
+    @public
+    @constructor
+    def towards(self, dx: float):
+        self.x = dx
+
+def f():
+    const d = Direction(x = 1.0)  //~ ERROR E3204

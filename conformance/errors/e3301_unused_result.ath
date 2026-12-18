@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 3.unused-values
+
+def save() -> Result[void, Error]:
+    return Ok()
+
+def f():
+    save()  //~ ERROR E3301

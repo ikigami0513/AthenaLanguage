@@ -1,0 +1,14 @@
+//@ kind: check-pass
+//@ spec: SPEC 8
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 8 (Readonly-Write Fields (`@public(get)`)), line 1610.
+
+class Player:
+    @public(get)
+    attr health: int = 100
+
+    @public
+    def take_damage(let self, amount: int):
+        self.health = (self.health - amount).max(0)
+
+// player.health = 999      // Compile-time error outside Player

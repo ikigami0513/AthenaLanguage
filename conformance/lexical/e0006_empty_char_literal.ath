@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.char-literals
+
+def f():
+    const c = ''  //~ ERROR E0006

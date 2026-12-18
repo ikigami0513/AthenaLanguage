@@ -1,0 +1,10 @@
+//@ kind: compile-fail
+//@ spec: SPEC 12.capture-rules
+
+struct Counter:
+    @public
+    attr n: int = 0
+
+    @public
+    def hook(let self) -> fn() -> int:
+        return fn(): self.n  //~ ERROR E4014

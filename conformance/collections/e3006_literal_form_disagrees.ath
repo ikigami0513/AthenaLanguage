@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 7.brace-literals
+
+def f():
+    const s: Set[str] = {"a": 1}  //~ ERROR E3006

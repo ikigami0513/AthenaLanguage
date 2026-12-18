@@ -1,0 +1,24 @@
+//@ kind: check-pass
+//@ spec: SPEC 15
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 15 (Standalone Standard Library vs. Embedded Host API), line 2366.
+// Top-level statements of the original example were moved into `example()`.
+
+// File: scripts/host/game.ath (module: host.game)
+@public
+@extern
+class PlayerHandle:
+    @public
+    def get_name(self) -> str
+    @public
+    def give_gold(let self, amount: int) -> Result[void, Error]
+
+@public
+@extern
+@public
+@extern
+def find_player(id: int) -> Option[PlayerHandle]
+
+
+def example():
+    const TICK_RATE: float

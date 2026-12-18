@@ -1,0 +1,22 @@
+//@ kind: check-pass
+//@ spec: SPEC 0
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 0 (Operators and Precedence), line 359.
+
+comptime MAX_HEALTH: int = 100
+comptime CRIT_MULTIPLIER: float = 1.5
+comptime FLAG_BURNING: int = 1 << 0
+comptime FLAG_FROZEN: int = 1 << 1
+
+def compute_damage(base: int, is_crit: bool, flags: int) -> int:
+    let dmg = base
+    if is_crit:
+        const scaled: float = (base as float) * CRIT_MULTIPLIER
+        dmg = scaled as int
+    if flags & FLAG_FROZEN != 0:
+        dmg = dmg / 2
+    return dmg
+
+// Explicit parentheses enforced by precedence rules:
+// const val = (-x as float) * 2.0          ('-x as float * 2.0' is a compile-time error)
+// const ok = a < b and b < c               ('a < b < c' is a compile-time error)

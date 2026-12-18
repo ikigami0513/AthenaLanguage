@@ -1,0 +1,7 @@
+//@ kind: warn
+//@ spec: DIAGNOSTICS 15
+//@ stdout: 3
+
+def main():
+    let n = 3  //~ WARN W0103
+    print(n)

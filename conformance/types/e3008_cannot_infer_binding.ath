@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4
+
+def f():
+    let x = None  //~ ERROR E3008

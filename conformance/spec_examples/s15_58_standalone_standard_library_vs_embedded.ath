@@ -1,0 +1,20 @@
+//@ kind: check-pass
+//@ spec: SPEC 15
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 15 (Standalone Standard Library vs. Embedded Host API), line 2385.
+
+// File: scripts/quests/reward.ath (module: quests.reward)
+import host.game as game
+
+@public
+def grant_quest_reward(player_id: int, reward_gold: int) -> Result[void, Error]:
+    let player = game.find_player(player_id) else:
+        return Err("Player not found")
+
+    if not player.is_alive():
+        return Err("Player disconnected")
+
+    try player.give_gold(reward_gold)
+    print(player.get_name())
+    print(game.TICK_RATE)
+    return Ok()

@@ -1,0 +1,7 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.decorators
+
+@public
+@private  //~ ERROR E2204
+def f():
+    pass

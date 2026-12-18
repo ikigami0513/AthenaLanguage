@@ -1,0 +1,26 @@
+//@ kind: check-pass
+//@ spec: SPEC 2, SPEC 3
+//@ fragment: true
+// Extracted from the tutorial v1.5, chapter 7.
+
+enum CraftError:
+    MissingIngredient(item: str) = 10
+    InventoryFull = 20
+
+    impl Printable:
+        def to_str(self) -> str:
+            return match self:
+                CraftError.MissingIngredient(item = i): f"il manque : {i}"
+                CraftError.InventoryFull: "inventaire plein"
+
+    impl Error:
+        pass
+
+def craft_potion(let inventory: Inventory) -> Result[Item, Error]:
+    try inventory.reserve("herb", 3)
+    errdefer inventory.release("herb", 3)
+
+    const slot = inventory.free_slot() else:
+        return Err(CraftError.InventoryFull)
+    defer log("craft terminé")
+    return Ok(inventory.put(slot, brew()))

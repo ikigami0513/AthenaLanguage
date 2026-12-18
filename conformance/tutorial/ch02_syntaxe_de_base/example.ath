@@ -1,0 +1,22 @@
+//@ kind: check-pass
+//@ spec: SPEC 0, STDLIB std.json
+// Extracted from the tutorial v1.5, chapter 2.
+
+from std.json import JsonName
+
+/// Objet d'inventaire.
+@public
+struct Item:
+    @public
+    attr name: str
+
+    /// Catégorie, écrite "type" en JSON.
+    @public
+    @JsonName("type")
+    attr kind: str = "misc"
+
+def card(item: Item) -> str:
+    return f"""
+        {item.name}
+        Catégorie : {item.kind}
+        """

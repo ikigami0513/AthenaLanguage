@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13.async-methods, E5
+
+class Intro:
+    @public
+    @constructor
+    async def create(self):  //~ ERROR E5007
+        pass

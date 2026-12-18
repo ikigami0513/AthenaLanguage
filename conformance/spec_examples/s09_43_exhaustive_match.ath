@@ -1,0 +1,49 @@
+//@ kind: check-pass
+//@ spec: SPEC 9
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 9 (Exhaustive `match`), line 1704.
+
+enum QuestState:
+    Locked = 10
+    Active = 20
+    Completed = 30
+
+enum Effect:
+    Damage(amount: int) = 10
+    Heal(amount: int) = 20
+    Stun(turns: int) = 30
+    Teleport(x: int, y: int, instant: bool) = 40
+    Nothing = 50
+
+    @public
+    def describe(self) -> str:
+        match self:
+            Effect.Damage(amt) if amt >= 100:
+                return f"Deals massive {amt} damage"
+            Effect.Damage(amount = amt):
+                return f"Deals {amt} damage"
+            Effect.Heal(amt):
+                return f"Restores {amt} health"
+            Effect.Stun(turns):
+                return f"Stuns target for {turns} turns"
+            Effect.Teleport(x = tx, y = ty, ..):
+                return f"Teleports to {tx},{ty}"
+            Effect.Nothing:
+                return "No effect"
+
+def status_label(state: QuestState) -> str:
+    return match state:
+        QuestState.Completed: "DONE"
+        QuestState.Locked | QuestState.Active: "PENDING"
+
+def grade(score: int) -> char:
+    const g = match score:
+        90..=100: 'S'
+        70..=89: 'A'
+        _: 'B'
+    return g
+
+def decode_state(code: int) -> Result[QuestState, Error]:
+    return match QuestState.from_int(code):
+        Some(state): Ok(state)
+        None: Err(f"unknown quest state {code}")

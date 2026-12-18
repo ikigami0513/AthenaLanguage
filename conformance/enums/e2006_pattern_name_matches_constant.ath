@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 9.bare-identifiers
+
+comptime MAX: int = 10
+
+def f(n: int) -> int:
+    return match n:
+        MAX: 1  //~ ERROR E2006
+        _: 0

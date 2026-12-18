@@ -1,0 +1,8 @@
+//@ kind: compile-fail
+//@ spec: SPEC 8.call-site-marker
+
+def grow(let items: List[int]):
+    items.push(1)
+
+def f(let items: List[int]):
+    grow(items)  //~ ERROR E4005

@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4
+
+def f():
+    const x = 1
+    x = 2  //~ ERROR E4001

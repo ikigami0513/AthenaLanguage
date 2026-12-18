@@ -1,0 +1,4 @@
+[package]  #~ ERROR E6101
+version = "0.1.0"
+root = "scripts"
+entry = "app.main"

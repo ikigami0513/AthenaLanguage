@@ -1,0 +1,10 @@
+//@ kind: warn
+//@ spec: DIAGNOSTICS 15
+//@ stdout: 1
+
+def value() -> int:
+    return 1
+    print("never")  //~ WARN W0104
+
+def main():
+    print(value())

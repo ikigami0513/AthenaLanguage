@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.final
+
+@final
+class Base:
+    pass
+
+class Child(Base):  //~ ERROR E3114
+    pass

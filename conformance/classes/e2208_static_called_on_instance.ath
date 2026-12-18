@@ -1,0 +1,16 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.static
+
+class Counter:
+    @public
+    @constructor
+    def create(self):
+        pass
+
+    @public
+    @static
+    def limit() -> int:
+        return 10
+
+def f(c: Counter) -> int:
+    return c.limit()  //~ ERROR E2208

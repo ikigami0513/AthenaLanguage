@@ -1,0 +1,6 @@
+//@ kind: compile-fail
+//@ spec: SPEC 1.hooks, B32
+
+@public
+def on_hit(let damage: int):  //~ ERROR E6003
+    pass

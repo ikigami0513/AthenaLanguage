@@ -1,0 +1,13 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.definite-initialization
+
+class Npc:
+    @private
+    attr hp: int
+
+    @public
+    @constructor
+    def create(self, full: bool):
+        if full:
+            self.hp = 100
+    //~^ ERROR E3501

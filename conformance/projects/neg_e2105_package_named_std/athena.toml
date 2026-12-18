@@ -1,0 +1,8 @@
+[package]
+name = "neg_e2105"
+version = "0.1.0"
+root = "scripts"
+entry = "app.main"
+
+[dependencies]
+std = { git = "https://example.invalid/fake-std", version = "1.0.0" }  #~ ERROR E2105

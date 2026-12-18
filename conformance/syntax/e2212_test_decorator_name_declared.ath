@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 0.reserved-decorator-names, E1
+
+def test():  //~ ERROR E2212
+    pass

@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 4.readonly-views
+
+struct Point:
+    @public
+    attr x: float = 0.0
+
+def f(p: Point):
+    p.x = 1.0  //~ ERROR E4002

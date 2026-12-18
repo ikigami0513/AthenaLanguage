@@ -1,0 +1,2 @@
+def main(argc: int):  //~ ERROR E6002
+    pass

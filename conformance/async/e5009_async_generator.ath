@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 13.generators, A61
+
+async def numbers() -> Generator[int]:  //~ ERROR E5009
+    yield 1

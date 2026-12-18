@@ -1,0 +1,61 @@
+// File: stdlib/random.ath (module: std.random)
+
+/// Deterministic pseudo-random generator (xoshiro256**).
+/// Methods that draw numbers advance the state and require a mutable path.
+@public
+@extern
+class Rng:
+    /// Creates a generator from a seed. Equal seeds give equal sequences.
+    @public
+    @static
+    def seeded(seed: int) -> Rng
+
+    /// Restores a generator saved with `save_state`. Err if the state is all zeros.
+    @public
+    @static
+    def from_state(state: Array[int, 4]) -> Result[Rng, Error]
+
+    /// Returns the four state words, to persist the generator in a save file.
+    @public
+    def save_state(self) -> Array[int, 4]
+
+    /// Uniform integer over the whole int range.
+    @public
+    def next_int(let self) -> int
+
+    /// Uniform integer in [lo, hi). Traps with InvalidArgument if lo >= hi.
+    @public
+    def range(let self, lo: int, hi: int) -> int
+
+    /// Uniform integer in [lo, hi]. Traps with InvalidArgument if lo > hi.
+    @public
+    def range_inclusive(let self, lo: int, hi: int) -> int
+
+    /// Uniform float in [0.0, 1.0).
+    @public
+    def next_float(let self) -> float
+
+    /// Uniform float in [lo, hi). Traps with InvalidArgument if lo >= hi or a bound is not finite.
+    @public
+    def float_range(let self, lo: float, hi: float) -> float
+
+    /// True with probability `p` (p <= 0.0 is never, p >= 1.0 is always).
+    @public
+    def chance(let self, p: float) -> bool
+
+    /// A uniformly chosen element, or None if `items` is empty.
+    @public
+    def pick[T](let self, items: List[T]) -> Option[const T]
+
+    /// Shuffles `items` in place.
+    @public
+    def shuffle[T](let self, let items: List[T])
+
+    /// Index chosen with probability proportional to its weight.
+    /// None if `weights` is empty, contains a negative or non-finite weight, or sums to 0.0.
+    @public
+    def weighted_index(let self, weights: List[float]) -> Option[int]
+
+    /// An independent generator derived from this one (advances this generator once).
+    @public
+    def fork(let self) -> Rng

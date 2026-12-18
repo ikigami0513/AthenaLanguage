@@ -1,0 +1,5 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6
+
+def f():
+    const n = "abc".no_such_method()  //~ ERROR E3101

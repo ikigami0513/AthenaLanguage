@@ -1,0 +1,4 @@
+//@ kind: compile-fail
+//@ spec: SPEC 6.bodyless
+
+def f() -> int  //~ ERROR E2206

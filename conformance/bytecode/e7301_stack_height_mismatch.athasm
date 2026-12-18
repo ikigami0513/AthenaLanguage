@@ -1,0 +1,11 @@
+//@ kind: bytecode-reject
+//@ spec: BYTECODE 13
+//@ reject: E7301
+module test.join_mismatch
+
+function main stack=2
+    PushTrue
+    JumpIfFalse skip
+    PushSmallInt 1
+skip:
+    ReturnVoid

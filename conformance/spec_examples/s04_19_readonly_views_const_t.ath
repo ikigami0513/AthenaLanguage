@@ -1,0 +1,12 @@
+//@ kind: check-pass
+//@ spec: SPEC 4
+//@ fragment: true
+// Extracted from SPEC.md v1.7, Section 4 (Readonly Views (`const T`)), line 712.
+
+@public
+def strongest(self) -> Option[self Npc]:
+    let best: Option[const Npc] = None             // rule 3: only None and members of self
+    for npc in self.members:                       // loop binding: rule 1
+        if best.map(fn(b): npc.power > b.power).unwrap_or(true):
+            best = Some(npc)                       // rule 4
+    return best                                    // valid

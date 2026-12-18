@@ -1,0 +1,9 @@
+//@ kind: compile-fail
+//@ spec: SPEC 2
+
+def load() -> Result[int, Error]:
+    return Ok(1)
+
+def f() -> Option[int]:
+    const n = try load()  //~ ERROR E3302
+    return Some(n)
