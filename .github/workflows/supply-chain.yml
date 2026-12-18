@@ -1,0 +1,80 @@
+name: Supply chain
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  # New advisories are published without any change in this repository.
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Same rule as ci.yml. The event name keeps a scheduled or manual run from
+# cancelling the run of a push on the same commit.
+concurrency:
+  group: supply-chain-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+# Both tools are prebuilt binaries, pinned by version and SHA-256. To update
+# one, change its version and its checksum together.
+jobs:
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERSION: 0.22.3
+      SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain
+        run: rustup toolchain install
+      - name: Install cargo-deny
+        run: |
+          name="cargo-deny-${VERSION}-x86_64-unknown-linux-musl"
+          archive="${RUNNER_TEMP}/cargo-deny.tar.gz"
+          bin="${RUNNER_TEMP}/bin"
+          curl --fail --silent --show-error --location --retry 3 --output "${archive}" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${VERSION}/${name}.tar.gz"
+          echo "${SHA256}  ${archive}" | sha256sum --check --strict
+          mkdir -p "${bin}"
+          tar -xzf "${archive}" -C "${bin}" --strip-components=1 "${name}/cargo-deny"
+          echo "${bin}" >> "${GITHUB_PATH}"
+      - name: Check advisories, licenses, bans, and sources
+        run: cargo deny --locked check
+
+  audit:
+    name: cargo audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERSION: 0.23.0
+      SHA256: 4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain
+        run: rustup toolchain install
+      - name: Install cargo-audit
+        run: |
+          name="cargo-audit-x86_64-unknown-linux-musl-v${VERSION}"
+          archive="${RUNNER_TEMP}/cargo-audit.tgz"
+          bin="${RUNNER_TEMP}/bin"
+          curl --fail --silent --show-error --location --retry 3 --output "${archive}" \
+            "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv${VERSION}/${name}.tgz"
+          echo "${SHA256}  ${archive}" | sha256sum --check --strict
+          mkdir -p "${bin}"
+          tar -xzf "${archive}" -C "${bin}" --strip-components=1 "${name}/cargo-audit"
+          echo "${bin}" >> "${GITHUB_PATH}"
+      # Fails on vulnerabilities only: cargo deny handles the other advisories.
+      - name: Check Cargo.lock for vulnerabilities
+        run: cargo audit

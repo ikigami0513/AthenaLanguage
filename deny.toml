@@ -1,0 +1,37 @@
+# Policy for the dependencies of the workspace, checked by `cargo deny check`
+# in .github/workflows/supply-chain.yml (SECURITY.md Section 6.5).
+#
+# Every exception needs a `reason`. An ignored advisory also needs an `expiry`,
+# and an ignored vulnerability must be repeated in .cargo/audit.toml.
+
+# No target list: dependencies are checked for every platform.
+[graph]
+all-features = true
+
+# Vulnerabilities are always errors. The other kinds of advisories are errors
+# for the whole graph, not only for direct dependencies.
+[advisories]
+unmaintained = "all"
+unsound = "all"
+yanked = "deny"
+unused-ignored-advisory = "deny"
+ignore = []
+
+# Any license that is not listed is an error. Add one only when a dependency
+# requires it.
+[licenses]
+allow = ["Apache-2.0", "MIT"]
+include-dev = true
+
+[bans]
+multiple-versions = "deny"
+multiple-versions-include-dev = true
+wildcards = "deny"
+skip = []
+
+# crates.io only: no other registry, no git dependency.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

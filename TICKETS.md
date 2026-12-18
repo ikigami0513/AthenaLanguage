@@ -32,11 +32,11 @@ Decisions taken when the milestone was planned:
 - **Notes:** three independent jobs (`lint`, `test`, `wasm`) in `.github/workflows/ci.yml`. The toolchain comes from `rust-toolchain.toml` through `rustup toolchain install`. Actions are pinned by commit SHA, with the version in a comment. No cache while the workspace has no external dependency; to reconsider in T-0007.
 
 ### T-0003 — Supply-chain checks
-- **Status:** todo
+- **Status:** in progress
 - **Depends on:** T-0002
 - **Scope:** `deny.toml` (allowed licenses, sources, duplicate versions, advisories) and CI jobs running `cargo deny check` and `cargo audit` (`SECURITY.md` Section 6.5).
 - **Done when:** both jobs are green.
-- **Notes:**
+- **Notes:** separate workflow `.github/workflows/supply-chain.yml` (push, pull request, weekly, manual), so that the schedule does not run the jobs of `ci.yml`. Prebuilt binaries of cargo-deny and cargo-audit, pinned by version and SHA-256; updating them is manual. `cargo deny check` applies the whole policy; `cargo audit` is a second net that fails on vulnerabilities only. Exceptions go in `deny.toml` with a reason; an ignored vulnerability also goes in `.cargo/audit.toml`. Only `MIT` and `Apache-2.0` are allowed until a dependency needs more; `serde_derive` (T-0007) will need `Unicode-3.0`.
 
 ### T-0004 — Document changes for the runner
 - **Status:** todo
