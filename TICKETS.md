@@ -25,11 +25,11 @@ Decisions taken when the milestone was planned:
 - **Notes:** internal dependencies go through `[workspace.dependencies]` (`athena-vm.workspace = true`). Workspace lints live in `[workspace.lints.rust]`; the anti-panic clippy lints are `#![deny(...)]` attributes in the four core crates, because a crate that inherits workspace lints cannot add its own in `Cargo.toml`. `clippy.toml` allows `unwrap`, `expect`, indexing, and `panic` in tests; `arithmetic_side_effects` has no such option, so test modules of the core crates need `#[allow(clippy::arithmetic_side_effects)]` when they do arithmetic. The `athena` binary is in the `athena-cli` crate (`[[bin]] name = "athena"`); its integration test is `crates/athena-cli/tests/stub.rs`.
 
 ### T-0002 — Continuous integration
-- **Status:** todo
+- **Status:** in progress
 - **Depends on:** T-0001
 - **Scope:** GitHub Actions workflow running `fmt --check`, `clippy -D warnings`, `test --workspace`, and the `wasm32` build of the four core crates, on every push and pull request.
 - **Done when:** the workflow is green on `main`.
-- **Notes:**
+- **Notes:** three independent jobs (`lint`, `test`, `wasm`) in `.github/workflows/ci.yml`. The toolchain comes from `rust-toolchain.toml` through `rustup toolchain install`. Actions are pinned by commit SHA, with the version in a comment. No cache while the workspace has no external dependency; to reconsider in T-0007.
 
 ### T-0003 — Supply-chain checks
 - **Status:** todo
