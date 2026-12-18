@@ -32,7 +32,7 @@ Decisions taken when the milestone was planned:
 - **Notes:** three independent jobs (`lint`, `test`, `wasm`) in `.github/workflows/ci.yml`. The toolchain comes from `rust-toolchain.toml` through `rustup toolchain install`. Actions are pinned by commit SHA, with the version in a comment. No cache while the workspace has no external dependency; to reconsider in T-0007.
 
 ### T-0003 — Supply-chain checks
-- **Status:** in progress
+- **Status:** done
 - **Depends on:** T-0002
 - **Scope:** `deny.toml` (allowed licenses, sources, duplicate versions, advisories) and CI jobs running `cargo deny check` and `cargo audit` (`SECURITY.md` Section 6.5).
 - **Done when:** both jobs are green.
