@@ -45,16 +45,48 @@ Decisions taken when the milestone was planned:
 - **Done when:** the documents are changed and validated by the user.
 - **Notes:** `SPEC.md` becomes v1.10 (toolchain only). `athena check` gains `[path]`, `--parse-only`, and exit codes 0 / 1. Review decisions go in a `[[decision]]` table of `rules.toml`, separate from `[[rule]]`: they can be cited but need no test of their own. A rule identifier is never a prefix of another one; a test that cites a whole section covers none of its rules. A test outside its `since` / `until` range, or marked `fragment`, is `ignored`. Open for milestone 8: how the exact peak of live bytes is measured independently of GC timing (`memory-peak`), and `#[athena::extern_class]` in `docs/EMBEDDING.md` Sections 5.3 and 17 names a crate `athena` that does not exist.
 
-### T-0005 — Runner: test discovery and directives
-- **Status:** todo
+### T-0005 — Runner: directive values
+- **Status:** done
 - **Depends on:** T-0001, T-0004
-- **Scope:** Discover tests (`.ath` and `.athasm` files, directories with a `conformance.toml`), parse the `//@` header into a `TestCase` model, and report malformed tests as `error`: unknown directive, missing `kind` or `spec`, `stdout` together with `stdout-file`, determinism directives outside `determinism/`.
-- **Done when:** unit tests cover every directive of `docs/CONFORMANCE.md` Section 4.1 and every malformation.
+- **Scope:** The typed values of the directives, in `athena-conformance`: test kinds, versions compared number by number, references of `spec` (form only), expected traps, and load error codes.
+- **Done when:** unit tests cover every test kind, every trap kind of `docs/SPEC.md` Section 15, every form of reference of `docs/CONFORMANCE.md` Section 12.1, and the malformed values.
+- **Notes:** the original ticket (discovery and directives) was split into T-0005 and T-0021 to T-0024. Trap kinds are a closed list, so that a typo is an error; a new trap kind needs a line in `value.rs`. `SpecRef` does not tell a rule from a section: only `rules.toml` does (T-0014).
+
+### T-0021 — Document changes for test headers
+- **Status:** todo
+- **Depends on:** T-0004
+- **Scope:** Documents only, no code. Define in `docs/CONFORMANCE.md` Section 4 the exact form of the header and the kinds that allow each directive; state in Sections 7 and 8 the rules on companion files.
+- **Done when:** the documents are changed and validated by the user.
+- **Notes:** decisions taken while planning T-0005:
+  - The header starts at line 1 and is not interrupted; a later line that starts with `//@` is an error. Only `stdout` and `stderr` may be repeated. One space is removed after the colon of `stdout` and `stderr`, and the rest is kept as is; an empty value expects an empty line. Any other empty value is an error.
+  - `stdout`, `stdout-file`, `exit`, `args`: `run-pass`, `warn`, `run-trap`. `stderr`: `run-pass`, `warn`. `trap`: `run-trap`, required. `reject`: `bytecode-reject`, required. `roundtrip`: `run-pass` and `run-trap`, in `.athasm` files. `hash-seed`, `fuel-limit`, `fuel-policy`, `memory-limit`, `host-script`: `run-pass`, `run-trap`, `warn`, `test-pass`, `test-fail`. `modules`, `capabilities`, `host`: every kind except `fmt`. `release`: every kind except `fmt` and `bytecode-reject`. `fragment`: every kind, in `.ath` files. `kind`, `spec`, `since`, `until`, `targets`, `ignore`: every kind.
+  - `bytecode-reject` needs an `.athasm` file, which allows no other kind than `bytecode-reject`, `run-pass`, and `run-trap`. `host-script` needs `host: conformance`. A `determinism/` test cannot restrict `targets`. A `test-fail` test must be a project, because only `conformance.toml` has `failing`.
+  - `stdout-file`, `fuel-trace`, and `host-script` name an existing sibling file. A test whose host script uses `reload` must be a project. `.formatted.ath` and `.mock.ath` files are never tests; one without its companion file is an error.
+
+### T-0022 — Runner: test headers
+- **Status:** todo
+- **Depends on:** T-0005, T-0021
+- **Scope:** Read the `//@` header of a file into raw directives (key, values, line), then build the typed `Directives`. The raw form is shared with `conformance.toml` (T-0007). Every error of a header is reported, with its line: unknown, malformed, repeated, or misplaced directive, invalid value, missing `kind` or `spec`.
+- **Done when:** unit tests cover every directive of `docs/CONFORMANCE.md` Section 4.1, each malformation, several errors in one header, `CR LF` line endings, and a byte order mark.
 - **Notes:**
+
+### T-0023 — Runner: consistency of a test
+- **Status:** todo
+- **Depends on:** T-0022
+- **Scope:** The `TestCase` model and the rules between directives: kinds, folder, and file extension allowed for each directive, required directives, `since` later than `until`, `stdout` together with `stdout-file`, and the rules of `determinism/`.
+- **Done when:** unit tests cover every rule.
+- **Notes:**
+
+### T-0024 — Runner: test discovery
+- **Status:** todo
+- **Depends on:** T-0023
+- **Scope:** Walk the suite in a deterministic order (relative paths with `/`, in byte order): `.ath` and `.athasm` files, and directories with a `conformance.toml`, which are located but not read. Check file names, sibling files, and the companions of `.formatted.ath` and `.mock.ath` files. Symbolic links are errors; other extensions are ignored.
+- **Done when:** unit tests pass on small temporary trees, and the corpus gives 259 single-file tests without error and 18 projects.
+- **Notes:** `conformance/README.md` announces 20 negative projects and `herbier`; the corpus holds 16 negative projects, `herbier`, and `herbier_tests`. The README is to be fixed.
 
 ### T-0006 — Runner: inline annotations
 - **Status:** todo
-- **Depends on:** T-0005
+- **Depends on:** T-0024
 - **Scope:** Parse `//~ ERROR`, `WARN`, and `NOTE` annotations with `^` offsets, `@ column`, and several annotations per line, from the raw text of each line; `#~` in TOML files other than `conformance.toml` (`docs/CONFORMANCE.md` Section 5.1).
 - **Done when:** unit tests cover each form, including annotations inside unterminated literals.
 - **Notes:**

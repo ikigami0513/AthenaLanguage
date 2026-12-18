@@ -4,3 +4,6 @@
 //! only through its public commands, and reports the results. The
 //! conformance host `chost` joins it at milestone 8.
 #![forbid(unsafe_code)]
+
+pub mod spec_ref;
+pub mod value;
