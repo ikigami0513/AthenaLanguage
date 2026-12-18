@@ -1,6 +1,6 @@
 # Athena Conformance Suite (`CONFORMANCE.md`) — version 1.0
 
-This document defines the conformance suite of Athena, stored in the `conformance/` directory of the repository: what a test is, how it is written, how it is run, and what "conforming" means. The suite is the executable form of `SPEC.md` v1.9, `STDLIB.md` v1.4, `BYTECODE.md` 1.0 (including its `.athasm` assembly format, Section 16), and `EBNF.md`. The Rust implementation is developed against it: a milestone is reached when the tests of its scope pass.
+This document defines the conformance suite of Athena, stored in the `conformance/` directory of the repository: what a test is, how it is written, how it is run, and what "conforming" means. The suite is the executable form of `SPEC.md` v1.10, `STDLIB.md` v1.4, `BYTECODE.md` 1.0 (including its `.athasm` assembly format, Section 16), and `EBNF.md`. The Rust implementation is developed against it: a milestone is reached when the tests of its scope pass.
 
 ## Contents
 
@@ -96,8 +96,9 @@ A test starts with a header of **directive lines** of the form `//@ key: value`,
 | Directive | Values | Default | Meaning |
 | :--- | :--- | :--- | :--- |
 | `kind` | a kind of Section 3 | — (required) | Test kind |
-| `spec` | one or more references: `SPEC 4.3`, `STDLIB std.json`, `BYTECODE 7.8`, `EBNF 2.3`, `A47`, `B14`, `C6` | — (required) | What the test covers (Section 12) |
+| `spec` | one or more references, separated by commas: `SPEC 4.no-shadowing`, `STDLIB std.json`, `BYTECODE 7.8`, `EBNF 2.3`, `A47`, `B14`, `C6` | — (required) | What the test covers (Section 12) |
 | `since` | language version | `1.7` | First version where the expectation holds |
+| `until` | language version | no limit | Last version where the expectation holds, included |
 | `stdout` | one line of text | empty | One expected line of standard output; repeat the directive for several lines |
 | `stdout-file` | file name | — | Expected stdout in a sibling file, for long outputs |
 | `stderr` | one line of text | empty | Same, for standard error |
@@ -108,6 +109,9 @@ A test starts with a header of **directive lines** of the form `//@ key: value`,
 | `fuel-limit` | integer | unlimited | Fuel budget of the run |
 | `fuel-policy` | `trap` \| `yield` | `trap` | Fuel policy |
 | `fuel` | integer | not checked | Exact fuel consumed by the whole run; `determinism/` only (Section 9) |
+| `memory-peak` | integer (estimated bytes) | not checked | Exact memory peak of the whole run; `determinism/` only (Section 9) |
+| `fuel-trace` | file name | not checked | Expected fuel at the entry of the traced calls, in a sibling file; `determinism/` only (Section 9) |
+| `suspend-points` | comma-separated line numbers | not checked | Lines where running out of fuel suspended a task; `determinism/` only (Section 9) |
 | `memory-limit` | integer (estimated bytes) | unlimited | Heap limit |
 | `release` | `true` \| `false` | `false` | Build with `--release` (asserts removed) |
 | `modules` | comma-separated module paths | all standalone modules | Modules registered by the host for this test |
@@ -115,14 +119,19 @@ A test starts with a header of **directive lines** of the form `//@ key: value`,
 | `host` | `none` \| `conformance` | `none` | Use the conformance host (Section 7) |
 | `host-script` | file name | — | Scripted host responses (Section 7.3) |
 | `reject` | load error code (`E7xxx`) | — | Expected load error of a `bytecode-reject` test |
+| `check-warnings` | `all` | warnings not compared | The reported warnings must be exactly the annotated ones (Section 5.2). Allowed in `run-pass`, `run-trap`, `check-pass`, `compile-fail`, `test-pass`, and `test-fail` tests; `warn` tests always compare them |
 | `roundtrip` | `true` \| `false` | `false` | For `.athasm` tests: also check that `disasm` then `asm` gives back the same bytes |
 | `fragment` | `true` \| `false` | `false` | The example uses names it does not declare (extracted from the documents). Only `parse-only` mode applies until the test is completed; every other mode reports it as `ignored` |
 | `targets` | `native`, `wasm32` | both | Restrict the targets (requires a justification in `ignore`-style comment) |
 | `ignore` | reason | — | The test is skipped and reported as ignored |
 
-Unknown directives are an error of the runner, so that typos never silently disable a check.
+Unknown directives are an error of the runner, so that typos never silently disable a check. So is a directive used in a kind or a folder that does not allow it.
 
-A single-file `check-pass`, `compile-fail`, or `warn` test is checked as a **library module**: it needs no `main`, unless its kind runs it (`run-pass`, `run-trap`, `warn`).
+**Versions:** `since` and `until` are compared number by number (`1.10` is later than `1.9`) with the version of `SPEC.md` that the suite covers (Section 13). A test outside its range is reported as `ignored`. A `since` later than `until` is an error of the runner.
+
+In `conformance.toml` (Section 6), a directive that takes a list or may be repeated is a TOML array with one value per string: `spec = ["SPEC 15.hot-reload", "C4"]`.
+
+A single-file `check-pass` or `compile-fail` test is checked as a **library module**: it needs no `main`. A `run-pass`, `run-trap`, or `warn` test is run, so it needs one.
 
 ### 4.2 Expected Output
 
@@ -154,7 +163,7 @@ Several annotations may be written on one line, separated by `//~`.
 ### 5.2 Matching Rules
 
 - A `compile-fail` test passes if and only if the set of reported **errors** equals the set of annotated errors (code and line, and column when given).
-- Warnings are compared only in `warn` tests, or in any test that declares `//@ check-warnings: all`. Elsewhere, unannotated warnings are allowed.
+- Warnings are compared only in `warn` tests, and in tests that declare `//@ check-warnings: all`: the set of reported warnings must then equal the set of annotated warnings. Elsewhere, warnings are allowed, and a `WARN` annotation is an error of the runner, because it would never be checked.
 - Notes are compared only when at least one `NOTE` annotation exists in the file, by line only.
 - The runner reads diagnostics through `--message-format json` (`DIAGNOSTICS.md` Section 3.2).
 - Messages are never compared: only codes and positions are normative (`DIAGNOSTICS.md`). Messages are written in English only; there is no translation mechanism in v1.
@@ -289,20 +298,30 @@ A formatter test is a pair of files: `name.ath` (input) and `name.formatted.ath`
 2. `athena fmt` leaves `name.formatted.ath` unchanged (idempotence);
 3. both files compile to identical bytecode, apart from the position table (the formatter never changes meaning).
 
-The formatting rules come from `STYLE.md` (to be written).
+The formatting rules are those of `STYLE.md`, Part A.
 
 ---
 
 ## 9. Determinism Tests
 
-Tests in `determinism/` pin exact resource consumption. Each declares `fuel` and may declare:
+Tests in `determinism/` pin exact resource consumption. They are `run-pass` or `run-trap` tests. Each declares `fuel` and may declare the three other directives:
 
 | Directive | Meaning |
 | :--- | :--- |
 | `fuel` | Exact fuel consumed by the whole run |
-| `memory-peak` | Exact peak of live estimated bytes (`BYTECODE.md` Section 9) |
-| `fuel-trace` | Sibling file listing, for each call of a function marked by name, the fuel counter at entry |
-| `suspend-points` | Under `fuel-policy: yield`, the sorted list of lines where the task was suspended |
+| `memory-peak` | Exact peak of live estimated bytes during the whole run (`BYTECODE.md` Section 9) |
+| `fuel-trace` | Sibling file giving the fuel counter at the entry of each traced call |
+| `suspend-points` | Lines where running out of fuel suspended a task |
+
+**Fuel trace:** the file holds one line per call, in execution order: the qualified name of the function, a space, and the fuel consumed since the start of the run, before the first instruction of the function. A function is traced if its name appears in the file, so every call of a listed function must be listed.
+
+```text
+fuel_trace_calls.step 14
+fuel_trace_calls.step 41
+fuel_trace_calls.finish 68
+```
+
+**Suspension points:** the directive requires `fuel-policy: yield` and `fuel-limit`. It lists the lines of the test file in ascending order; a line is repeated as many times as a task was suspended there. Suspensions with another cause (`await`, `sleep`, `join`) are not listed.
 
 The runner executes every determinism test on the native target **and** on `wasm32`, and compares stdout, fuel, memory peak, traces, and suspension points between the two. A difference fails the test even if both match the directives.
 
@@ -343,10 +362,14 @@ The runner also disassembles and reassembles every bundle the compiler produces 
 ### 11.1 Command
 
 ```bash
-athena-conformance [--impl <path-to-athena>] [--filter <pattern>] [--spec <ref>] [--kind <kind>] [--target native|wasm32|both] [--report json|junit|text]
+athena-conformance [--impl <path-to-athena>] [--milestone <n>] [--filter <pattern>] [--spec <ref>] [--kind <kind>] [--target native|wasm32|both] [--report json|junit|text]
+athena-conformance --coverage
 ```
 
-- `--filter` selects tests by path pattern, `--spec` by covered reference (`--spec "SPEC 13"` runs every test covering Section 13).
+- `--milestone` selects the tests required by milestone `n` and by every earlier one (Section 11.3).
+- `--filter` selects tests by path pattern, `--spec` by covered reference, `--kind` by test kind. A reference also selects everything below it, component by component: `--spec "SPEC 1"` runs the tests covering `SPEC 1` and `SPEC 1.hooks`, not those covering `SPEC 10`.
+- Selection options combine: a test runs only if every given option selects it.
+- `--coverage` runs no test and needs no implementation: it reads the headers of the tests and prints the coverage report (Section 12).
 - The runner invokes the implementation only through its public commands (`athena run`, `check`, `test`, `fmt`, `build`, `asm`, `disasm`) and the embedding API for the conformance host, so any implementation can be tested.
 
 ### 11.2 Results
@@ -355,32 +378,82 @@ athena-conformance [--impl <path-to-athena>] [--filter <pattern>] [--spec <ref>]
 | :--- | :--- |
 | `pass` | Every expectation matched |
 | `fail` | At least one expectation did not match; the report shows each difference |
-| `ignored` | The test declares `ignore` |
+| `ignored` | The test declares `ignore`, is a `fragment` run outside of parse-only mode, or is outside its `since` / `until` range |
 | `error` | The test itself is malformed (unknown directive, missing `kind` or `spec`, unreadable expected file) |
 
 The runner exits with code 0 only if no test fails or errors. A run reports the totals per folder and per specification reference.
 
 ### 11.3 Milestone Filters
 
-`conformance/milestones.toml` maps each milestone of `ROADMAP.md` to the folders and references it must pass, so that `athena-conformance --milestone 2` checks progress against the plan. A milestone may also run a folder in **parse-only** mode: each file must lex and parse without error, whatever its kind (used by milestone 1 on `spec_examples/` and `tutorial/`). The format of `milestones.toml` is given in `ROADMAP.md` Section 6.
+`conformance/milestones.toml` maps each milestone of `ROADMAP.md` to the folders and references it must pass, so that `athena-conformance --milestone 2` checks progress against the plan. The format of `milestones.toml` is given in `ROADMAP.md` Section 6.
+
+A milestone may also run a folder in **parse-only** mode (used by milestone 1 on `spec_examples/` and `tutorial/`). The runner then calls `athena check <file> --parse-only --message-format json` on each `.ath` file (SPEC Section 1). The test passes if the exit code is 0 and no error is reported, whatever its kind: annotations, expected output, and `fragment` have no effect in this mode. `ignore`, `since`, and `until` still apply.
 
 ---
 
 ## 12. Coverage of the Specification
 
-- Every normative rule of `SPEC.md`, `STDLIB.md`, `BYTECODE.md`, and `EBNF.md` has an identifier: its section number, refined by a rule label when a section holds several rules (`SPEC 4.no-shadowing`, `SPEC 8.add-assign`).
-- Every test declares the rules it covers with `//@ spec:`.
-- `athena-conformance --coverage` lists every rule with its positive and negative tests, and flags:
-  - rules with no test;
-  - rejection rules with no `compile-fail`, `run-trap`, or `bytecode-reject` test;
-  - tests that refer to an unknown rule.
-- The identifiers of the review decisions (A1 to E9) are accepted as references: each one is listed, with the change it made, in the "Changes since" sections at the top of `SPEC.md` and `STDLIB.md`.
+### 12.1 Rule Identifiers
+
+Every normative rule of `SPEC.md`, `STDLIB.md`, `BYTECODE.md`, and `EBNF.md` has an identifier, written `<DOCUMENT> <section>` or `<DOCUMENT> <section>.<label>`:
+
+- The **document** is the file name without its extension. Rules of `DIAGNOSTICS.md`, `SECURITY.md`, `STYLE.md`, and this document may also be listed, when a test needs to refer to them.
+- The **section** is a section number (`BYTECODE 7.3`), or a module name for the modules of `STDLIB.md` (`STDLIB std.json`).
+- The **label** names one rule when a section holds several, in lowercase words separated by hyphens (`SPEC 4.no-shadowing`, `SPEC 8.add-assign`). Sections without a number are also named by a label (`STDLIB conventions.failure-model`).
+
+An identifier never extends another one: if `SPEC 4.comptime` is a rule, `SPEC 4` is a section, not a rule.
+
+### 12.2 `rules.toml`
+
+`conformance/rules.toml` lists every rule and every review decision:
+
+```toml
+[[rule]]
+id = "SPEC 4.no-shadowing"
+rejects = true
+description = "A binding cannot reuse the name of a visible binding."
+
+[[decision]]
+id = "B6"
+description = "Shadowing is checked against visible bindings only; sibling blocks may reuse a name."
+```
+
+| Table | Key | Meaning |
+| :--- | :--- | :--- |
+| `[[rule]]` | `id` | Identifier of the rule (Section 12.1) |
+| `[[rule]]` | `rejects` | `true` if the rule makes the compiler, the loader, or the VM reject something |
+| `[[rule]]` | `description` | The rule in one line; the document remains the reference |
+| `[[decision]]` | `id` | Identifier of a review decision (`A1`, `B14`, `E9`) |
+| `[[decision]]` | `description` | The change it made, in one line |
+
+Every key is required, and no identifier may appear twice. The review decisions are those named in the "Changes since" sections at the top of `SPEC.md` and `STDLIB.md`; some numbers are not used.
+
+### 12.3 References
+
+Every test declares what it covers with `//@ spec:`. A reference is one of:
+
+- a **rule**, which the test covers;
+- a **section** that holds rules (`SPEC 4`), for a test about a whole topic. It counts in the totals of the section, but covers none of its rules;
+- a **review decision**, for information.
+
+### 12.4 Coverage Report
+
+A `compile-fail`, `run-trap`, or `bytecode-reject` test is **negative**; a test of any other kind is **positive**. A test that declares `ignore` or `fragment`, or that is outside its version range, covers nothing.
+
+`athena-conformance --coverage` lists every rule with its positive and negative tests, and flags:
+
+- rules with no test;
+- rules with no positive test;
+- rules marked `rejects` with no negative test;
+- references that name no rule, section, or decision of `rules.toml`.
+
+Review decisions are listed with the tests that cite them, and are never flagged. The command exits with code 1 if `rules.toml` is invalid or if a reference is unknown, and 0 otherwise: missing tests are reported, but are not a failure of the command.
 
 ---
 
 ## 13. Versioning and Conformance Claims
 
-- The suite is versioned with the documents it tests. A suite release states the versions it covers: `SPEC 1.9`, `STDLIB 1.4`, `BYTECODE 1.0`, `EBNF 1.7`.
+- The suite is versioned with the documents it tests. A suite release states the versions it covers: `SPEC 1.10`, `STDLIB 1.4`, `BYTECODE 1.0`, `EBNF 1.7`.
 - A test whose expectation changes in a later language version gets a `since` directive with the new version; the old file is kept with an `until` directive (last version where it holds) as long as that version is supported.
 - An implementation **conforms** to a set of versions if it passes every non-ignored test of the matching suite release, on both native and `wasm32` targets. Partial conformance is stated per milestone: "passes milestone 3 of suite 1.7".
 

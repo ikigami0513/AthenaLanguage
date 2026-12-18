@@ -39,11 +39,11 @@ Decisions taken when the milestone was planned:
 - **Notes:** separate workflow `.github/workflows/supply-chain.yml` (push, pull request, weekly, manual), so that the schedule does not run the jobs of `ci.yml`. Prebuilt binaries of cargo-deny and cargo-audit, pinned by version and SHA-256; updating them is manual. `cargo deny check` applies the whole policy; `cargo audit` is a second net that fails on vulnerabilities only. Exceptions go in `deny.toml` with a reason; an ignored vulnerability also goes in `.cargo/audit.toml`. Only `MIT` and `Apache-2.0` are allowed until a dependency needs more; `serde_derive` (T-0007) will need `Unicode-3.0`.
 
 ### T-0004 — Document changes for the runner
-- **Status:** todo
+- **Status:** done
 - **Depends on:** —
 - **Scope:** Documents only, no code. D1: add `until`, `check-warnings`, `memory-peak`, `fuel-trace`, and `suspend-points` to the directive table of `docs/CONFORMANCE.md` Section 4.1. D2: add `--milestone` and `--coverage` to the synopsis of Section 11.1. D3: define `athena check --parse-only` (`docs/SPEC.md` command table, `docs/CONFORMANCE.md` Section 11.3, `ROADMAP.md` Section 6) as the command of the parse-only mode. D4: define `conformance/rules.toml` (one `[[rule]]` per rule: `id`, `rejects`, one-line description) in `docs/CONFORMANCE.md` Section 12.
 - **Done when:** the documents are changed and validated by the user.
-- **Notes:** validated in principle when milestone 0 was planned. Open for milestone 8: `#[athena::extern_class]` in `docs/EMBEDDING.md` Sections 5.3 and 17 names a crate `athena` that does not exist.
+- **Notes:** `SPEC.md` becomes v1.10 (toolchain only). `athena check` gains `[path]`, `--parse-only`, and exit codes 0 / 1. Review decisions go in a `[[decision]]` table of `rules.toml`, separate from `[[rule]]`: they can be cited but need no test of their own. A rule identifier is never a prefix of another one; a test that cites a whole section covers none of its rules. A test outside its `since` / `until` range, or marked `fragment`, is `ignored`. Open for milestone 8: how the exact peak of live bytes is measured independently of GC timing (`memory-peak`), and `#[athena::extern_class]` in `docs/EMBEDDING.md` Sections 5.3 and 17 names a crate `athena` that does not exist.
 
 ### T-0005 — Runner: test discovery and directives
 - **Status:** todo
@@ -64,21 +64,21 @@ Decisions taken when the milestone was planned:
 - **Depends on:** T-0006
 - **Scope:** Parse `conformance.toml` (directives as keys, plus `command`, `entry`, `packages`, `source`, `previous`, `passing`, `failing`) into the same `TestCase` model; collect annotations from every file of the project (`docs/CONFORMANCE.md` Section 6). Adds `serde` and `toml`.
 - **Done when:** unit tests pass and every `conformance.toml` of the corpus is read without error.
-- **Notes:**
+- **Notes:** `projects/neg_e6303_discriminant_removed/conformance.toml` writes two references in one string (`"SPEC 15.hot-reload, C4"`); the format wants one reference per string, so this file is to be fixed.
 
 ### T-0008 — Runner: selection and milestones
 - **Status:** todo
 - **Depends on:** T-0007
 - **Scope:** Command-line parsing; `--filter` (glob), `--spec`, `--kind`, `--milestone` with `conformance/milestones.toml` (cumulative milestones, `kinds`, `specs`, `also`, `targets`; `ROADMAP.md` Section 6).
 - **Done when:** unit tests cover each option and the cumulative selection.
-- **Notes:**
+- **Notes:** milestone 10 selects the whole `projects/` folder, including the hot reload tests that belong to milestone 11; `milestones.toml` needs a way to leave them out.
 
 ### T-0009 — Runner: running programs
 - **Status:** todo
-- **Depends on:** T-0008
+- **Depends on:** T-0008, T-0020
 - **Scope:** Invoke the implementation given by `--impl` with a timeout, capture stdout, stderr, and the exit code, normalize line endings, and compare for `run-pass`, `run-trap`, and `check-pass`, with `exit`, `args`, `hash-seed`, limits, `ignore`, and `fragment`.
 - **Done when:** unit and integration tests pass.
-- **Notes:**
+- **Notes:** blocked by T-0020: no public command runs a single file or a bundle, or sets limits.
 
 ### T-0010 — Runner: diagnostics
 - **Status:** todo
@@ -134,7 +134,7 @@ Decisions taken when the milestone was planned:
 - **Depends on:** T-0016
 - **Scope:** Same, for `docs/SPEC.md` Sections 8 to 16 and the review decisions A1 to E9.
 - **Done when:** `--coverage` lists them.
-- **Notes:**
+- **Notes:** review decisions are `[[decision]]` entries (`id`, `description`), not `[[rule]]` entries. A18, A20, A22, A33, and A48 do not exist.
 
 ### T-0018 — Rule identifiers: STDLIB
 - **Status:** todo
@@ -142,6 +142,13 @@ Decisions taken when the milestone was planned:
 - **Scope:** Same, for `docs/STDLIB.md`.
 - **Done when:** `--coverage` lists them.
 - **Notes:**
+
+### T-0020 — Document changes for running tests
+- **Status:** todo
+- **Depends on:** T-0004
+- **Scope:** Documents only, no code; to do before T-0009. Define how the runner, through public commands only, runs a single `.ath` file and an `.athc` bundle, applies `fuel-limit`, `fuel-policy`, `memory-limit`, `modules`, `capabilities`, and `release`, and reads the kind and line of a trap (the trace has no normative format). Define the exit code of the other commands on a compile error.
+- **Done when:** the documents are changed and validated by the user.
+- **Notes:** found while planning T-0004.
 
 ### T-0019 — Milestone 0 exit
 - **Status:** todo
@@ -154,9 +161,9 @@ Decisions taken when the milestone was planned:
 
 ## Later milestones
 
-- **Milestone 1 — Lexer and parser:** `lexical/`, `syntax/`, parse-only mode on `spec_examples/` and `tutorial/`.
+- **Milestone 1 — Lexer and parser:** `lexical/`, `syntax/`, parse-only mode on `spec_examples/` and `tutorial/`. To settle first: 11 tests of `syntax/` expect `E22xx` / `E23xx` codes, which only the resolver of milestone 3 reports.
 - **Milestone 2 — Bytecode, VM core, and `.athasm`:** `bytecode/`, native and `wasm32`.
-- **Milestone 3 — Resolver and type checker:** starts by completing the fragments of `spec_examples/` and `tutorial/` (postponed from milestone 0).
+- **Milestone 3 — Resolver and type checker:** starts by completing the fragments of `spec_examples/` and `tutorial/` (postponed from milestone 0); `README.md` and `conformance/README.md` still place this work in milestone 0.
 - **Milestone 4 — Code generation and `athena run`.**
 - **Milestone 5 — Values, collections, and access modes.**
 - **Milestone 6 — Classes, traits, closures, and the GC.**

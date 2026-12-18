@@ -1,10 +1,13 @@
-# Athena Language Specification (`SPEC.md`) — v1.9
+# Athena Language Specification (`SPEC.md`) — v1.10
 
 This document specifies **Athena**, a statically typed, embeddable, and standalone scripting language compiled to **bytecode** and executed on a lightweight, sandboxed **Virtual Machine (VM)** written in Rust.
 
 It combines Python's indentation-based readability, Rust-inspired static typing (`comptime`, `const`, `let`, strict signatures, local type inference, readonly views), Zig-inspired flat, explicit error handling (`Result`, `try`, `catch`, `defer`, `errdefer`, `Option`, `else`), Swift-inspired `inout` parameters, and Lua-inspired stackful coroutines. The compiler and VM are pure Rust and target both native hosts (standalone CLI, game servers) and WebAssembly (`wasm32`) runtimes, with **bit-identical script behavior** across both.
 
 The standard library is specified separately in `STDLIB.md`, the compiled form (bundles, opcodes, fuel costs, compatibility) in `BYTECODE.md`, the complete grammar in `EBNF.md`, error and warning codes in `DIAGNOSTICS.md`, the Rust embedding API in `EMBEDDING.md`, the security model in `SECURITY.md`, and the conformance suite in `CONFORMANCE.md`. This document only names the `std` modules and the prelude.
+
+> **Changes since v1.9:**
+> - **Toolchain:** `athena check` accepts the path of a single file, `--parse-only`, and has defined exit codes; `--previous` is listed in the command table (Section 1). The language does not change.
 
 > **Changes since v1.8:**
 > - **Determinism:** the seeded hash algorithm (SipHash-1-3 over a canonical encoding of the value) and object identity numbers (Section 8); the exact text form of floats (Section 15).
@@ -437,7 +440,7 @@ async def main() -> Result[void, Error]:
 | :--- | :--- |
 | `athena run [module] [--hash-seed n] [-- args...]` | Compiles the project in memory and runs `main` of the given module (default: `entry` in `athena.toml`). The hash seed is `0` unless `--hash-seed` is given |
 | `athena build [--release]` | Compiles the project to a bytecode bundle (`.athc`, serde + postcard) loadable by any embedded VM. `--release` removes `assert` calls |
-| `athena check` | Parses and type-checks the project without producing output |
+| `athena check [path] [--parse-only] [--previous <dir>]` | Parses and type-checks the project, or only the given `.ath` file, without producing output. `--parse-only` stops after the parser; `--previous` adds the hot reload checks (Section 15) |
 | `athena test [path] [--hash-seed n]` | Runs the `@test` functions of the whole project, or only those of the given `.ath` file (Section 16). The hash seed is `0` unless `--hash-seed` is given |
 | `athena fmt [--check]` | Rewrites source files in canonical form; `--check` only reports differences |
 | `athena add <git-url> [version]` | Adds a dependency (see Packages) |
@@ -445,6 +448,12 @@ async def main() -> Result[void, Error]:
 | `athena disasm <file.athc>` | Prints a bundle in its textual form (`BYTECODE.md` Section 16) |
 
 Diagnostics are written to standard error. `athena run`, `build`, `check`, and `test` accept `--message-format json`, which prints one JSON object per diagnostic; codes, positions, and formats are defined in `DIAGNOSTICS.md`.
+
+**`athena check`:**
+
+- **Exit code:** `1` if at least one error is reported, `0` otherwise. Warnings do not change it.
+- **Single file:** `athena check path/to/file.ath` checks that file alone, as a library module: it needs no `main`, and `athena.toml` is not read. The prelude and the `std` modules are available; the other modules of a project are not. Diagnostics give the file path as written on the command line.
+- **`--parse-only`:** Runs only the lexer and the parser. Imports are not followed, and names and types are not checked. It reports every `E0xxx` and `E1xxx` error, with the same codes, positions, and order as a complete check, and no warning. Without a path, it parses every `.ath` file under the module root of the project, mocks included and dependencies excluded; an invalid manifest is still reported (`E6101`). It cannot be combined with `--previous`.
 
 ### Project Manifest (`athena.toml`)
 

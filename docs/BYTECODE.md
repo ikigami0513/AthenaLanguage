@@ -1,6 +1,6 @@
 # Athena Bytecode Reference (`BYTECODE.md`) — format 1.0
 
-This document specifies the compiled form of Athena programs: the `.athc` bundle, the `CompiledModule` structure, the value and execution model of the VM, every opcode with its operands, stack effect, fuel cost and traps, the lowering of language constructs that has observable effects, load-time verification, the compatibility rules between versions, and a textual assembly form used by tests and tools (Section 16). It complements `SPEC.md` v1.9 (the language) and `STDLIB.md` v1.4 (the standard library).
+This document specifies the compiled form of Athena programs: the `.athc` bundle, the `CompiledModule` structure, the value and execution model of the VM, every opcode with its operands, stack effect, fuel cost and traps, the lowering of language constructs that has observable effects, load-time verification, the compatibility rules between versions, and a textual assembly form used by tests and tools (Section 16). It complements `SPEC.md` v1.10 (the language) and `STDLIB.md` v1.4 (the standard library).
 
 Everything in this document is **normative** unless marked as an implementation note. Two conforming VMs that load the same bundle with the same `VmConfig` and the same host responses must produce bit-identical results, consume the same fuel, and suspend at the same points (SPEC Section 15).
 
@@ -682,7 +682,7 @@ A format version is `major.minor`.
 
 ### 15.3 Relation to Language Versions
 
-The language version (`SPEC.md` v1.9) and the bytecode format (1.0) evolve separately. Each compiler release documents the language versions it accepts and the format versions it can emit. A language change that needs a new instruction raises the format's minor version; a change of runtime semantics raises its major version.
+The language version (`SPEC.md` v1.10) and the bytecode format (1.0) evolve separately. Each compiler release documents the language versions it accepts and the format versions it can emit. A language change that needs a new instruction raises the format's minor version; a change of runtime semantics raises its major version.
 
 ### 15.4 Determinism Across Hosts
 

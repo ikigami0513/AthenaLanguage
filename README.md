@@ -1,6 +1,6 @@
 # Athena conformance suite — first pass (milestone 0)
 
-Test files written against `SPEC.md` v1.9, `STDLIB.md` v1.4, `BYTECODE.md` 1.0, `DIAGNOSTICS.md` 1.0, and `CONFORMANCE.md` 1.0. Formats, directives, and annotations are those of `CONFORMANCE.md`.
+Test files written against `SPEC.md` v1.10, `STDLIB.md` v1.4, `BYTECODE.md` 1.0, `DIAGNOSTICS.md` 1.0, and `CONFORMANCE.md` 1.0. Formats, directives, and annotations are those of `CONFORMANCE.md`.
 
 ## Contents
 

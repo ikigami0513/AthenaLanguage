@@ -1,6 +1,6 @@
 # Athena Embedding API (`EMBEDDING.md`) — version 1.0
 
-This document specifies the Rust API through which a host embeds Athena: compiling sources, configuring and creating a VM, registering host modules, loading bundles, calling scripts, driving the scheduler, completing asynchronous operations, holding script values, collecting garbage, advancing time, and hot reloading. It details SPEC Section 15 (`SPEC.md` v1.9) and relies on `BYTECODE.md` 1.0 and `DIAGNOSTICS.md` 1.0.
+This document specifies the Rust API through which a host embeds Athena: compiling sources, configuring and creating a VM, registering host modules, loading bundles, calling scripts, driving the scheduler, completing asynchronous operations, holding script values, collecting garbage, advancing time, and hot reloading. It details SPEC Section 15 (`SPEC.md` v1.10) and relies on `BYTECODE.md` 1.0 and `DIAGNOSTICS.md` 1.0.
 
 **Normative:** observable behavior (what each call does to the VM, in which order, with which fuel and events), the guarantees listed in Section 14, and the names of types and methods. **Informative:** exact Rust signatures (lifetimes, generic bounds), which may be refined during implementation as long as the behavior stays the same. A change of normative behavior raises the major version of the crates (Section 16).
 

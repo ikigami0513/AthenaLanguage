@@ -1,6 +1,6 @@
 # Athena Roadmap (`ROADMAP.md`) — version 1.0
 
-This document plans the implementation of Athena v1, from an empty repository to a release that passes the whole conformance suite. It defines the milestones, their order and dependencies, what each one delivers, and how it is declared done. It refers to `SPEC.md` v1.9, `STDLIB.md` v1.4, `BYTECODE.md` 1.0, `EBNF.md`, `DIAGNOSTICS.md` 1.0, `EMBEDDING.md` 1.0, and `CONFORMANCE.md` 1.0.
+This document plans the implementation of Athena v1, from an empty repository to a release that passes the whole conformance suite. It defines the milestones, their order and dependencies, what each one delivers, and how it is declared done. It refers to `SPEC.md` v1.10, `STDLIB.md` v1.4, `BYTECODE.md` 1.0, `EBNF.md`, `DIAGNOSTICS.md` 1.0, `EMBEDDING.md` 1.0, and `CONFORMANCE.md` 1.0.
 
 The roadmap gives **no dates**: it is a sequence of milestones, each with a relative size. Athena is developed alongside other work, and its schedule follows the needs of Project Aegis.
 
@@ -75,7 +75,7 @@ Sizes are relative: **S** a few evenings, **M** a few weeks of evenings, **L** a
 - Hand-written lexer with the indentation algorithm (`EBNF.md` Section 2), f-strings, multiline strings, and every `E0xxx` diagnostic.
 - Recursive-descent parser with a Pratt expression parser (`EBNF.md` Sections 3–8), the post-parse rules of Section 9 that belong to the parser, and every `E1xxx` diagnostic.
 - Error recovery and the JSON diagnostic format (`DIAGNOSTICS.md` Sections 3 and 5).
-- `athena check` stops after parsing at this milestone.
+- `athena check` stops after parsing at this milestone, with or without `--parse-only`; the option keeps this behavior once the later phases exist.
 
 **Done when:** `lexical/` and `syntax/` pass, and every file of `spec_examples/` and `tutorial/` parses without error.
 
@@ -167,9 +167,9 @@ Sizes are relative: **S** a few evenings, **M** a few weeks of evenings, **L** a
 - The `herbier` example project runs completely.
 - The tutorial is published from the conformance-checked examples (`TUTORIAL.md`).
 - Binaries of `athena` for Linux, macOS, and Windows; crates published.
-- Freeze: `SPEC.md` 1.9 (or later), `BYTECODE.md` 1.0, and conformance suite 1.0 are tagged together.
+- Freeze: `SPEC.md` 1.10 (or later), `BYTECODE.md` 1.0, and conformance suite 1.0 are tagged together.
 
-**Done when:** an implementation built from the tagged sources passes the tagged suite, and Athena is declared conforming to `SPEC 1.9`, `STDLIB 1.4`, `BYTECODE 1.0`.
+**Done when:** an implementation built from the tagged sources passes the tagged suite, and Athena is declared conforming to `SPEC 1.10`, `STDLIB 1.4`, `BYTECODE 1.0`.
 
 ---
 
@@ -237,6 +237,6 @@ folders = ["types", "control", "errors", "enums", "modules", "generics"]
 | `targets` | Targets on which the tests must pass (default: `native`) |
 | `all` | `true` for the release: every non-ignored test of the suite, on both targets |
 
-The `parse-only` mode runs the parser on a file and expects no lexer or parser error, whatever the file's own kind; it exists only for milestone 1.
+The `parse-only` mode runs `athena check --parse-only` on each file and expects no lexer or parser error, whatever the file's own kind (`CONFORMANCE.md` Section 11.3). It is a mode of the runner, not a test kind, and only milestone 1 uses it.
 
 The complete file is `conformance/milestones.toml`.
