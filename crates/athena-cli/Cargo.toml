@@ -1,0 +1,21 @@
+[package]
+name = "athena-cli"
+description = "The athena command: compile, check, run, test, and format Athena programs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "athena"
+path = "src/main.rs"
+
+[dependencies]
+athena-syntax.workspace = true
+athena-compiler.workspace = true
+athena-vm.workspace = true
+athena-std.workspace = true
+
+[lints]
+workspace = true

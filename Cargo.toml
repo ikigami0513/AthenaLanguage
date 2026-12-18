@@ -1,0 +1,21 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ikigami0513/AthenaLanguage"
+
+[workspace.dependencies]
+athena-syntax = { path = "crates/athena-syntax", version = "0.1.0" }
+athena-compiler = { path = "crates/athena-compiler", version = "0.1.0" }
+athena-vm = { path = "crates/athena-vm", version = "0.1.0" }
+athena-std = { path = "crates/athena-std", version = "0.1.0" }
+athena-derive = { path = "crates/athena-derive", version = "0.1.0" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

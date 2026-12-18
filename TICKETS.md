@@ -1,0 +1,168 @@
+# Athena Tickets (`TICKETS.md`)
+
+Small tickets that break down the milestones of `ROADMAP.md`. Only the current milestone is detailed; later milestones keep one line each until they start. The format and the workflow are described in `CLAUDE.md` Sections 1 and 3.
+
+---
+
+## Milestone 0 — Repository, runner, and corpus
+
+Decisions taken when the milestone was planned:
+
+- **License:** `MIT OR Apache-2.0` for every crate of the workspace. Project Aegis, which embeds Athena, stays private and lives in its own repository.
+- **Toolchain:** pinned to Rust `1.98` in `rust-toolchain.toml`; moving to a newer version is a ticket of its own.
+- **Lints:** `unsafe_code = "forbid"` and `missing_docs = "warn"` for the whole workspace. The four core crates (`athena-syntax`, `athena-compiler`, `athena-vm`, `athena-std`) also deny `clippy::unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`, `unreachable`, and `arithmetic_side_effects`.
+- **Crate graph:** `athena-compiler` → `athena-syntax`, `athena-vm`; `athena-std` → `athena-vm`; `athena-cli` → syntax, compiler, vm, std. `athena-derive` and `athena-conformance` have no internal dependency until milestone 8.
+- **Stub:** until the toolchain exists, `athena` fails every command with exit code 70, a code no test expects.
+- **CI:** GitHub Actions, on Linux, with native and `wasm32` builds.
+- **Runner dependencies:** `serde`, `toml`, and `serde_json`, in `athena-conformance` only. Argument parsing, `--filter` globs, process timeouts, and JUnit output are written by hand.
+- **Fragments:** completing the 72 examples marked `//@ fragment: true` is postponed to the start of milestone 3.
+
+### T-0001 — Workspace skeleton
+- **Status:** done
+- **Depends on:** —
+- **Scope:** Root `Cargo.toml` with the seven crates of `docs/EMBEDDING.md` Section 1 under `crates/`, empty but documented, with their internal dependencies. `rust-toolchain.toml`, `clippy.toml`, `.gitignore`, license files. The `athena` binary is a stub that fails every command.
+- **Done when:** `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` pass; `cargo build --target wasm32-unknown-unknown` passes for the four core crates; the stub's integration test checks exit code 70 and `--version`.
+- **Notes:** internal dependencies go through `[workspace.dependencies]` (`athena-vm.workspace = true`). Workspace lints live in `[workspace.lints.rust]`; the anti-panic clippy lints are `#![deny(...)]` attributes in the four core crates, because a crate that inherits workspace lints cannot add its own in `Cargo.toml`. `clippy.toml` allows `unwrap`, `expect`, indexing, and `panic` in tests; `arithmetic_side_effects` has no such option, so test modules of the core crates need `#[allow(clippy::arithmetic_side_effects)]` when they do arithmetic. The `athena` binary is in the `athena-cli` crate (`[[bin]] name = "athena"`); its integration test is `crates/athena-cli/tests/stub.rs`.
+
+### T-0002 — Continuous integration
+- **Status:** todo
+- **Depends on:** T-0001
+- **Scope:** GitHub Actions workflow running `fmt --check`, `clippy -D warnings`, `test --workspace`, and the `wasm32` build of the four core crates, on every push and pull request.
+- **Done when:** the workflow is green on `main`.
+- **Notes:**
+
+### T-0003 — Supply-chain checks
+- **Status:** todo
+- **Depends on:** T-0002
+- **Scope:** `deny.toml` (allowed licenses, sources, duplicate versions, advisories) and CI jobs running `cargo deny check` and `cargo audit` (`SECURITY.md` Section 6.5).
+- **Done when:** both jobs are green.
+- **Notes:**
+
+### T-0004 — Document changes for the runner
+- **Status:** todo
+- **Depends on:** —
+- **Scope:** Documents only, no code. D1: add `until`, `check-warnings`, `memory-peak`, `fuel-trace`, and `suspend-points` to the directive table of `docs/CONFORMANCE.md` Section 4.1. D2: add `--milestone` and `--coverage` to the synopsis of Section 11.1. D3: define `athena check --parse-only` (`docs/SPEC.md` command table, `docs/CONFORMANCE.md` Section 11.3, `ROADMAP.md` Section 6) as the command of the parse-only mode. D4: define `conformance/rules.toml` (one `[[rule]]` per rule: `id`, `rejects`, one-line description) in `docs/CONFORMANCE.md` Section 12.
+- **Done when:** the documents are changed and validated by the user.
+- **Notes:** validated in principle when milestone 0 was planned. Open for milestone 8: `#[athena::extern_class]` in `docs/EMBEDDING.md` Sections 5.3 and 17 names a crate `athena` that does not exist.
+
+### T-0005 — Runner: test discovery and directives
+- **Status:** todo
+- **Depends on:** T-0001, T-0004
+- **Scope:** Discover tests (`.ath` and `.athasm` files, directories with a `conformance.toml`), parse the `//@` header into a `TestCase` model, and report malformed tests as `error`: unknown directive, missing `kind` or `spec`, `stdout` together with `stdout-file`, determinism directives outside `determinism/`.
+- **Done when:** unit tests cover every directive of `docs/CONFORMANCE.md` Section 4.1 and every malformation.
+- **Notes:**
+
+### T-0006 — Runner: inline annotations
+- **Status:** todo
+- **Depends on:** T-0005
+- **Scope:** Parse `//~ ERROR`, `WARN`, and `NOTE` annotations with `^` offsets, `@ column`, and several annotations per line, from the raw text of each line; `#~` in TOML files other than `conformance.toml` (`docs/CONFORMANCE.md` Section 5.1).
+- **Done when:** unit tests cover each form, including annotations inside unterminated literals.
+- **Notes:**
+
+### T-0007 — Runner: multi-module tests
+- **Status:** todo
+- **Depends on:** T-0006
+- **Scope:** Parse `conformance.toml` (directives as keys, plus `command`, `entry`, `packages`, `source`, `previous`, `passing`, `failing`) into the same `TestCase` model; collect annotations from every file of the project (`docs/CONFORMANCE.md` Section 6). Adds `serde` and `toml`.
+- **Done when:** unit tests pass and every `conformance.toml` of the corpus is read without error.
+- **Notes:**
+
+### T-0008 — Runner: selection and milestones
+- **Status:** todo
+- **Depends on:** T-0007
+- **Scope:** Command-line parsing; `--filter` (glob), `--spec`, `--kind`, `--milestone` with `conformance/milestones.toml` (cumulative milestones, `kinds`, `specs`, `also`, `targets`; `ROADMAP.md` Section 6).
+- **Done when:** unit tests cover each option and the cumulative selection.
+- **Notes:**
+
+### T-0009 — Runner: running programs
+- **Status:** todo
+- **Depends on:** T-0008
+- **Scope:** Invoke the implementation given by `--impl` with a timeout, capture stdout, stderr, and the exit code, normalize line endings, and compare for `run-pass`, `run-trap`, and `check-pass`, with `exit`, `args`, `hash-seed`, limits, `ignore`, and `fragment`.
+- **Done when:** unit and integration tests pass.
+- **Notes:**
+
+### T-0010 — Runner: diagnostics
+- **Status:** todo
+- **Depends on:** T-0009
+- **Scope:** Read the JSON Lines diagnostics of `docs/DIAGNOSTICS.md` Section 3.2 and apply the matching rules of `docs/CONFORMANCE.md` Section 5.2 (`compile-fail`, `warn`, `check-warnings`, notes); parse-only mode. Adds `serde_json`.
+- **Done when:** unit tests cover each matching rule.
+- **Notes:**
+
+### T-0011 — Runner: remaining kinds
+- **Status:** todo
+- **Depends on:** T-0010
+- **Scope:** `bytecode-reject`, `roundtrip` (`athena asm` / `disasm`), `test-pass` / `test-fail`, and `fmt`. Determinism tests and `host: conformance` are reported as `error` (unsupported) until milestones 2 and 8.
+- **Done when:** unit tests pass.
+- **Notes:**
+
+### T-0012 — Runner: reports
+- **Status:** todo
+- **Depends on:** T-0011
+- **Scope:** `--report text|json|junit`, totals per folder and per specification reference, exit code 0 only when no test fails or errors (`docs/CONFORMANCE.md` Section 11.2).
+- **Done when:** unit tests check each report format.
+- **Notes:**
+
+### T-0013 — Runner: fake implementations
+- **Status:** todo
+- **Depends on:** T-0012
+- **Scope:** A `fake-athena` binary with the modes `fail-all`, `oracle` (reads the expectations and answers them exactly), and `off-by-one` (answers each one slightly wrong), plus a small fixture corpus covering every kind.
+- **Done when:** the runner reports 100 % pass with `oracle` and 100 % fail with the two other modes.
+- **Notes:**
+
+### T-0014 — Coverage report
+- **Status:** todo
+- **Depends on:** T-0012
+- **Scope:** Read `conformance/rules.toml` (format of T-0004) and implement `--coverage`: each rule with its positive and negative tests, rules with no test, rejection rules with no negative test, tests that refer to an unknown rule (`docs/CONFORMANCE.md` Section 12).
+- **Done when:** unit tests pass on a small fixture rule list.
+- **Notes:**
+
+### T-0015 — Rule identifiers: EBNF and BYTECODE
+- **Status:** todo
+- **Depends on:** T-0014
+- **Scope:** List in `conformance/rules.toml` every normative rule of `docs/EBNF.md` and `docs/BYTECODE.md`.
+- **Done when:** `--coverage` lists them.
+- **Notes:**
+
+### T-0016 — Rule identifiers: SPEC Sections 0–7
+- **Status:** todo
+- **Depends on:** T-0015
+- **Scope:** Same, for `docs/SPEC.md` Sections 0 to 7.
+- **Done when:** `--coverage` lists them.
+- **Notes:**
+
+### T-0017 — Rule identifiers: SPEC Sections 8–16 and decisions
+- **Status:** todo
+- **Depends on:** T-0016
+- **Scope:** Same, for `docs/SPEC.md` Sections 8 to 16 and the review decisions A1 to E9.
+- **Done when:** `--coverage` lists them.
+- **Notes:**
+
+### T-0018 — Rule identifiers: STDLIB
+- **Status:** todo
+- **Depends on:** T-0017
+- **Scope:** Same, for `docs/STDLIB.md`.
+- **Done when:** `--coverage` lists them.
+- **Notes:**
+
+### T-0019 — Milestone 0 exit
+- **Status:** todo
+- **Depends on:** T-0013, T-0018
+- **Scope:** Run the whole corpus against the stub `athena` and fix the malformed tests the runner reports.
+- **Done when:** no test is reported as `error`, every test is `fail` or `ignored`, and `--coverage` lists every rule.
+- **Notes:**
+
+---
+
+## Later milestones
+
+- **Milestone 1 — Lexer and parser:** `lexical/`, `syntax/`, parse-only mode on `spec_examples/` and `tutorial/`.
+- **Milestone 2 — Bytecode, VM core, and `.athasm`:** `bytecode/`, native and `wasm32`.
+- **Milestone 3 — Resolver and type checker:** starts by completing the fragments of `spec_examples/` and `tutorial/` (postponed from milestone 0).
+- **Milestone 4 — Code generation and `athena run`.**
+- **Milestone 5 — Values, collections, and access modes.**
+- **Milestone 6 — Classes, traits, closures, and the GC.**
+- **Milestone 7 — Coroutines, tasks, and generators.**
+- **Milestone 8 — Embedding API, conformance host, and determinism.**
+- **Milestone 9 — Standard library, decorators, and reflection.**
+- **Milestone 10 — Testing, formatter, and packages.**
+- **Milestone 11 — Hot reload.**
+- **Milestone 12 — Release 1.0.**

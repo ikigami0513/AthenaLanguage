@@ -1,0 +1,15 @@
+[package]
+name = "athena-compiler"
+description = "Resolver, type checker, code generator, and assembler of the Athena language"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+athena-syntax.workspace = true
+athena-vm.workspace = true
+
+[lints]
+workspace = true

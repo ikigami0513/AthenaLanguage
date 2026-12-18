@@ -1,0 +1,14 @@
+[package]
+name = "athena-std"
+description = "Native parts of the Athena standard library"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+athena-vm.workspace = true
+
+[lints]
+workspace = true
