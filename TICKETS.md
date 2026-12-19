@@ -53,15 +53,17 @@ Decisions taken when the milestone was planned:
 - **Notes:** the original ticket (discovery and directives) was split into T-0005 and T-0021 to T-0024. Trap kinds are a closed list, so that a typo is an error; a new trap kind needs a line in `value.rs`. `SpecRef` does not tell a rule from a section: only `rules.toml` does (T-0014).
 
 ### T-0021 — Document changes for test headers
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-0004
 - **Scope:** Documents only, no code. Define in `docs/CONFORMANCE.md` Section 4 the exact form of the header and the kinds that allow each directive; state in Sections 7 and 8 the rules on companion files.
 - **Done when:** the documents are changed and validated by the user.
 - **Notes:** decisions taken while planning T-0005:
   - The header starts at line 1 and is not interrupted; a later line that starts with `//@` is an error. Only `stdout` and `stderr` may be repeated. One space is removed after the colon of `stdout` and `stderr`, and the rest is kept as is; an empty value expects an empty line. Any other empty value is an error.
-  - `stdout`, `stdout-file`, `exit`, `args`: `run-pass`, `warn`, `run-trap`. `stderr`: `run-pass`, `warn`. `trap`: `run-trap`, required. `reject`: `bytecode-reject`, required. `roundtrip`: `run-pass` and `run-trap`, in `.athasm` files. `hash-seed`, `fuel-limit`, `fuel-policy`, `memory-limit`, `host-script`: `run-pass`, `run-trap`, `warn`, `test-pass`, `test-fail`. `modules`, `capabilities`, `host`: every kind except `fmt`. `release`: every kind except `fmt` and `bytecode-reject`. `fragment`: every kind, in `.ath` files. `kind`, `spec`, `since`, `until`, `targets`, `ignore`: every kind.
+  - `stdout`, `stdout-file`, `exit`, `args`: `run-pass`, `warn`, `run-trap`. `stderr`: `run-pass`, `warn`. `trap`: `run-trap`, required. `reject`: `bytecode-reject`, required. `roundtrip`: `run-pass` and `run-trap`, in `.athasm` files. `hash-seed`, `fuel-limit`, `fuel-policy`, `memory-limit`: `run-pass`, `run-trap`, `warn`, `test-pass`, `test-fail`. `modules`, `capabilities`: every kind except `fmt`. `release`: every kind except `fmt` and `bytecode-reject`. `fragment`: every kind, in `.ath` files. `kind`, `spec`, `since`, `until`, `targets`, `ignore`: every kind.
   - `bytecode-reject` needs an `.athasm` file, which allows no other kind than `bytecode-reject`, `run-pass`, and `run-trap`. `host-script` needs `host: conformance`. A `determinism/` test cannot restrict `targets`. A `test-fail` test must be a project, because only `conformance.toml` has `failing`.
   - `stdout-file`, `fuel-trace`, and `host-script` name an existing sibling file. A test whose host script uses `reload` must be a project. `.formatted.ath` and `.mock.ath` files are never tests; one without its companion file is an error.
+  - Added during the ticket: `host` is not allowed in `test-pass` and `test-fail`, nor `host-script`, because these tests use mocks (Section 7.4). `release` and `check-warnings` are not allowed in `.athasm` files. An indented `//@`, or one in a file of a project, is an error. In a project, the line of `trap` is in the file of the entry module, and `suspend-points` is not allowed. The default of `command` depends on the kind. The reason of `targets` is a comment that the runner does not check.
+  - The rules are in Sections 4.1, 4.2 (new; the former 4.2 is now 4.3), 6, 7.3, 7.4, 8, and 9. `CONFORMANCE.md` and `STYLE.md` stay at version 1.0. `STYLE.md` Section 6 now keeps `//@` and `//~` comments as written, which `athena fmt` would otherwise have broken.
 
 ### T-0022 — Runner: test headers
 - **Status:** todo
@@ -73,7 +75,7 @@ Decisions taken when the milestone was planned:
 ### T-0023 — Runner: consistency of a test
 - **Status:** todo
 - **Depends on:** T-0022
-- **Scope:** The `TestCase` model and the rules between directives: kinds, folder, and file extension allowed for each directive, required directives, `since` later than `until`, `stdout` together with `stdout-file`, and the rules of `determinism/`.
+- **Scope:** The `TestCase` model and the rules between directives (`docs/CONFORMANCE.md` Sections 4.2 and 9): kinds, folder, and file extension allowed for each directive, required directives, `host-script` without `host: conformance`, `since` later than `until`, `stdout` together with `stdout-file`, and the rules of `determinism/`.
 - **Done when:** unit tests cover every rule.
 - **Notes:**
 
@@ -82,7 +84,7 @@ Decisions taken when the milestone was planned:
 - **Depends on:** T-0023
 - **Scope:** Walk the suite in a deterministic order (relative paths with `/`, in byte order): `.ath` and `.athasm` files, and directories with a `conformance.toml`, which are located but not read. Check file names, sibling files, and the companions of `.formatted.ath` and `.mock.ath` files. Symbolic links are errors; other extensions are ignored.
 - **Done when:** unit tests pass on small temporary trees, and the corpus gives 259 single-file tests without error and 18 projects.
-- **Notes:** `conformance/README.md` announces 20 negative projects and `herbier`; the corpus holds 16 negative projects, `herbier`, and `herbier_tests`. The README is to be fixed.
+- **Notes:** the 18 projects are 16 negative projects, `herbier`, and `herbier_tests`; both README files were fixed in T-0021.
 
 ### T-0006 — Runner: inline annotations
 - **Status:** todo
@@ -96,7 +98,7 @@ Decisions taken when the milestone was planned:
 - **Depends on:** T-0006
 - **Scope:** Parse `conformance.toml` (directives as keys, plus `command`, `entry`, `packages`, `source`, `previous`, `passing`, `failing`) into the same `TestCase` model; collect annotations from every file of the project (`docs/CONFORMANCE.md` Section 6). Adds `serde` and `toml`.
 - **Done when:** unit tests pass and every `conformance.toml` of the corpus is read without error.
-- **Notes:** `projects/neg_e6303_discriminant_removed/conformance.toml` writes two references in one string (`"SPEC 15.hot-reload, C4"`); the format wants one reference per string, so this file is to be fixed.
+- **Notes:** the commands allowed for each kind and their defaults are in `docs/CONFORMANCE.md` Section 6. A line that starts with `//@` in an `.ath` file of a project is an error. `neg_e6303_discriminant_removed`, which wrote two references in one string, was fixed in T-0021.
 
 ### T-0008 — Runner: selection and milestones
 - **Status:** todo
@@ -180,7 +182,7 @@ Decisions taken when the milestone was planned:
 - **Depends on:** T-0004
 - **Scope:** Documents only, no code; to do before T-0009. Define how the runner, through public commands only, runs a single `.ath` file and an `.athc` bundle, applies `fuel-limit`, `fuel-policy`, `memory-limit`, `modules`, `capabilities`, and `release`, and reads the kind and line of a trap (the trace has no normative format). Define the exit code of the other commands on a compile error.
 - **Done when:** the documents are changed and validated by the user.
-- **Notes:** found while planning T-0004.
+- **Notes:** found while planning T-0004. Also define how the runner separates the standard error of the program from the warnings of the compiler: `stderr` is expected to be empty by default, and `athena run` writes both to the same stream (found in T-0021).
 
 ### T-0019 — Milestone 0 exit
 - **Status:** todo

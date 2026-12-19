@@ -65,6 +65,7 @@ conformance/
 ```
 
 - **Naming:** a test file is a module, so its name must be a valid module name: `snake_case`, starting with a letter. Names describe the behavior tested: `shadow_sibling_blocks.ath`, `add_assign_required.ath`.
+- **Folder:** the folder of a test is its top-level folder under `conformance/`. Rules about `determinism/` (Section 9) also apply to its subfolders.
 - **One rule per test.** A test checks one behavior. Several closely related cases of the same rule may share a file.
 - **Positive and negative tests side by side:** `for_let_list.ath` (run-pass) next to `for_let_set_rejected.ath` (compile-fail).
 
@@ -79,11 +80,12 @@ conformance/
 | `check-pass` | `athena check` succeeds; the program is not run (used for declaration-only files) | `host_modules/`, `stdlib/` |
 | `run-trap` | It compiles, runs, and stops with the expected `VmTrap` kind at the expected line; stdout up to the trap matches | `types/`, `collections/`, ... |
 | `warn` | It compiles with exactly the annotated warnings, then behaves as `run-pass` | `values/`, `errors/` |
-| `test-pass` / `test-fail` | `athena test` on the file reports the expected passing and failing `@test` functions | `testing/` |
+| `test-pass` | `athena test` reports that every `@test` function passes | `testing/` |
+| `test-fail` | `athena test` reports the expected failing `@test` functions, and every other one passes. Always a multi-module test, because only `conformance.toml` can name the failing functions (Section 6) | `testing/` |
 | `fmt` | `athena fmt` turns the input into the expected output, and is idempotent (Section 8) | `fmt/` |
 | `bytecode-reject` | Loading the bundle fails with the expected load error (Section 10) | `bytecode/` |
 
-`run-pass` and `run-trap` also apply to `.athasm` files (Section 10): the bundle is assembled, then run without the compiler.
+`run-pass` and `run-trap` also apply to `.athasm` files (Section 10): the bundle is assembled, then run without the compiler. Section 4.2 gives the directives each kind allows.
 
 ---
 
@@ -91,7 +93,13 @@ conformance/
 
 ### 4.1 Directives
 
-A test starts with a header of **directive lines** of the form `//@ key: value`, before any declaration. To the compiler they are ordinary line comments.
+A test starts with a **header** of directive lines of the form `//@ key: value`. To the compiler they are ordinary line comments.
+
+- **Position:** the header starts at the first line of the file and ends at the first line that is not a directive. No blank line or other comment may interrupt it. Any later line whose first characters, after optional spaces or tabs, are `//@` is an error of the runner, even inside a string or a block comment. The same holds for an indented directive in the header.
+- **Form:** `//@`, one space, the key, a colon, one space, and the value. The colon and its space may end the line only when the value is empty.
+- **Values:** the value of `stdout` and `stderr` is the rest of the line, kept exactly as written, trailing spaces included. An empty value expects an empty line. Spaces around any other value are ignored, and an empty value is an error.
+- **Repetition:** only `stdout` and `stderr` may be repeated.
+- **Encoding:** as in any source file, a byte order mark at the start is ignored, and lines end with `LF` or `CR LF` (`EBNF.md` Section 1.1).
 
 | Directive | Values | Default | Meaning |
 | :--- | :--- | :--- | :--- |
@@ -103,7 +111,7 @@ A test starts with a header of **directive lines** of the form `//@ key: value`,
 | `stdout-file` | file name | — | Expected stdout in a sibling file, for long outputs |
 | `stderr` | one line of text | empty | Same, for standard error |
 | `exit` | integer | `0` (`1` for an `Err`, `2` for a trap) | Expected exit code of `athena run` |
-| `trap` | `Kind @ line` | — | Expected trap and the line of the trapping instruction |
+| `trap` | `Kind @ line` | — | Expected trap and the line of the trapping instruction, in the test file or, for a multi-module test, in the file of the entry module |
 | `args` | space-separated words | none | Arguments passed after `--` |
 | `hash-seed` | integer | `0` | `--hash-seed` |
 | `fuel-limit` | integer | unlimited | Fuel budget of the run |
@@ -119,21 +127,46 @@ A test starts with a header of **directive lines** of the form `//@ key: value`,
 | `host` | `none` \| `conformance` | `none` | Use the conformance host (Section 7) |
 | `host-script` | file name | — | Scripted host responses (Section 7.3) |
 | `reject` | load error code (`E7xxx`) | — | Expected load error of a `bytecode-reject` test |
-| `check-warnings` | `all` | warnings not compared | The reported warnings must be exactly the annotated ones (Section 5.2). Allowed in `run-pass`, `run-trap`, `check-pass`, `compile-fail`, `test-pass`, and `test-fail` tests; `warn` tests always compare them |
+| `check-warnings` | `all` | warnings not compared | The reported warnings must be exactly the annotated ones (Section 5.2); `warn` tests always compare them |
 | `roundtrip` | `true` \| `false` | `false` | For `.athasm` tests: also check that `disasm` then `asm` gives back the same bytes |
 | `fragment` | `true` \| `false` | `false` | The example uses names it does not declare (extracted from the documents). Only `parse-only` mode applies until the test is completed; every other mode reports it as `ignored` |
-| `targets` | `native`, `wasm32` | both | Restrict the targets (requires a justification in `ignore`-style comment) |
+| `targets` | `native`, `wasm32` | both | Restrict the targets. The reason is given in an ordinary comment right after the header; the runner does not check it |
 | `ignore` | reason | — | The test is skipped and reported as ignored |
 
-Unknown directives are an error of the runner, so that typos never silently disable a check. So is a directive used in a kind or a folder that does not allow it.
+Unknown directives are an error of the runner, so that typos never silently disable a check. So is a directive used in a kind, a file, or a folder that does not allow it (Section 4.2).
 
 **Versions:** `since` and `until` are compared number by number (`1.10` is later than `1.9`) with the version of `SPEC.md` that the suite covers (Section 13). A test outside its range is reported as `ignored`. A `since` later than `until` is an error of the runner.
 
-In `conformance.toml` (Section 6), a directive that takes a list or may be repeated is a TOML array with one value per string: `spec = ["SPEC 15.hot-reload", "C4"]`.
+In `conformance.toml` (Section 6), a directive that takes a list or may be repeated is a TOML array with one value per string: `spec = ["SPEC 15.hot-reload", "C4"]`. Strings are taken exactly as written. An empty string or array is an error, except for an empty string in `stdout` and `stderr`, which expects an empty line.
 
 A single-file `check-pass` or `compile-fail` test is checked as a **library module**: it needs no `main`. A `run-pass`, `run-trap`, or `warn` test is run, so it needs one.
 
-### 4.2 Expected Output
+### 4.2 Where Directives Are Allowed
+
+| Directives | Kinds |
+| :--- | :--- |
+| `kind`, `spec`, `since`, `until`, `targets`, `ignore` | every kind |
+| `fragment` | every kind, in single-file `.ath` tests |
+| `modules`, `capabilities` | every kind except `fmt` |
+| `host` | every kind except `fmt`, `test-pass`, and `test-fail` |
+| `release` | every kind except `fmt` and `bytecode-reject` |
+| `check-warnings` | every kind except `fmt`, `bytecode-reject`, and `warn` |
+| `hash-seed`, `fuel-limit`, `fuel-policy`, `memory-limit` | `run-pass`, `run-trap`, `warn`, `test-pass`, `test-fail` |
+| `stdout`, `stdout-file`, `exit`, `args`, `host-script` | `run-pass`, `run-trap`, `warn` |
+| `stderr` | `run-pass`, `warn` |
+| `trap` | `run-trap`, where it is required |
+| `reject` | `bytecode-reject`, where it is required |
+| `roundtrip` | `run-pass`, `run-trap`, in `.athasm` files |
+| `fuel`, `memory-peak`, `fuel-trace`, `suspend-points` | `run-pass`, `run-trap`, in `determinism/` (Section 9) |
+
+- **`.athasm` files:** a `bytecode-reject` test is always an `.athasm` file. The only other kinds allowed in an `.athasm` file are `run-pass` and `run-trap`. `release` and `check-warnings` are not allowed there, because the compiler does not run.
+- **Multi-module tests** (Section 6) follow the same table. They cannot be of kind `fmt` or `bytecode-reject`, and cannot use `suspend-points`, whose lines refer to a single file.
+- **Host scripts:** `host-script` requires `host: conformance`.
+- **Sibling files:** `stdout-file`, `fuel-trace`, and `host-script` give the name of an existing file, without a directory. The file is in the directory of the test file or, for a multi-module test, next to `conformance.toml`.
+
+A test that breaks one of these rules is an error of the runner.
+
+### 4.3 Expected Output
 
 - Output comparison is byte-exact after normalizing line endings to `LF`. A final newline is expected after every line, as `print` produces.
 - `stdout` directives and `stdout-file` are mutually exclusive.
@@ -202,16 +235,26 @@ conformance/projects/public_get_module_state/
   expected.stdout
 ```
 
-`conformance.toml` holds the directives of Section 4.1 as TOML keys, plus:
+A directory that holds a `conformance.toml` is one test, in `projects/` or in any other folder. Nothing inside it is a test of its own: its `.ath` files have no header, and a line that starts with `//@` (Section 4.1) in one of them is an error of the runner.
+
+`conformance.toml` holds the directives of Section 4.1 as TOML keys, with the rules of Section 4.2, plus:
 
 | Key | Meaning |
 | :--- | :--- |
-| `command` | `run`, `check`, `test`, or `build` (default `run`) |
+| `command` | `run`, `check`, `test`, or `build`; the values allowed and the default depend on the kind (see below) |
 | `entry` | Overrides the entry module of `athena.toml` |
 | `packages` | Map from package name to a local directory, standing for `athena add` without network access |
 | `source` | Directory of the project when it is not the test directory, so that several tests share one project (`projects/herbier_tests` uses `../herbier`) |
-| `previous` | Directory of a previous version of the project, for `athena check --previous` (hot reload checks, `E63xx`) |
-| `passing`, `failing` | For `test-pass` / `test-fail`: qualified names of the `@test` functions expected to pass or to fail; every other test of the project must pass |
+| `previous` | Directory of a previous version of the project, for `athena check --previous` (hot reload checks, `E63xx`); requires the command `check` |
+| `passing` | For `test-pass` and `test-fail`: qualified names of `@test` functions that must exist and pass; every other test of the project that is not in `failing` must pass too |
+| `failing` | For `test-fail`, where it is required: qualified names of the `@test` functions expected to fail |
+
+| Kind | Commands allowed | Default |
+| :--- | :--- | :--- |
+| `run-pass`, `run-trap`, `warn` | `run` | `run` |
+| `check-pass` | `check` | `check` |
+| `compile-fail` | `check`, `build`, `test`, `run` | `check` |
+| `test-pass`, `test-fail` | `test` | `test` |
 
 Inline annotations (Section 5) work in every file of the project; positions are reported with the file path relative to the test directory.
 
@@ -284,9 +327,13 @@ A host script is a text file, one step per line, applied in order:
 
 A script that ends while an `ask` is still pending, or an `answer` with no matching pending `ask`, fails the test.
 
+A test whose host script uses `reload` must be a multi-module test (Section 6), so that the modules of `<dir>` are not taken for tests.
+
 ### 7.4 Mocks for Tests of `@test`
 
 Tests of `testing/` use ordinary `.mock.ath` files placed next to their host module declarations (SPEC Section 16), not the conformance host.
+
+A `.mock.ath` file is never a test. `name.mock.ath` without a `name.ath` in the same directory is an error of the runner.
 
 ---
 
@@ -298,13 +345,15 @@ A formatter test is a pair of files: `name.ath` (input) and `name.formatted.ath`
 2. `athena fmt` leaves `name.formatted.ath` unchanged (idempotence);
 3. both files compile to identical bytecode, apart from the position table (the formatter never changes meaning).
 
+The header of `name.ath` declares `kind: fmt`. `name.formatted.ath` is never a test of its own, although it starts with the same header, which the formatter keeps (`STYLE.md` Section 6). A `fmt` test without its `.formatted.ath` file is an error of the runner, and so is a `.formatted.ath` file whose `name.ath` is missing or is not a `fmt` test.
+
 The formatting rules are those of `STYLE.md`, Part A.
 
 ---
 
 ## 9. Determinism Tests
 
-Tests in `determinism/` pin exact resource consumption. They are `run-pass` or `run-trap` tests. Each declares `fuel` and may declare the three other directives:
+Tests in `determinism/` pin exact resource consumption. They are `run-pass` or `run-trap` tests. Each must declare `fuel` and may declare the three other directives. None may declare `targets`, because they always run on both:
 
 | Directive | Meaning |
 | :--- | :--- |
@@ -331,13 +380,13 @@ Fuel, memory peaks, traces, and suspension points are checked **only** in `deter
 
 ## 10. Bytecode Tests
 
-Tests in `bytecode/` are written in the textual assembly form `.athasm` (`BYTECODE.md` Section 16). The runner assembles them with `athena asm`, which never verifies, so malformed bundles can be built on purpose. They serve three purposes:
+Tests in `bytecode/` are written in the textual assembly form `.athasm` (`BYTECODE.md` Section 16). The runner assembles them with `athena asm`, which never verifies, so malformed bundles can be built on purpose. Section 4.2 gives the kinds and directives allowed in these files. They serve three purposes:
 
 | Purpose | Kind | Example |
 | :--- | :--- | :--- |
 | Loader and verifier | `bytecode-reject` with a `reject` directive naming the `E7xxx` code | a backward `Jump`, a stack height mismatch, an unknown opcode written with `.bytes` |
 | VM without compiler | `run-pass`, `run-trap` | opcode semantics, traps, and builtins tested before the compiler exists |
-| Round trip | `run-pass` with `//@ roundtrip: true` | `athena disasm` then `athena asm` must give back the same bytes |
+| Round trip | `run-pass` or `run-trap` with `//@ roundtrip: true` | `athena disasm` then `athena asm` must give back the same bytes |
 
 ```text
 //@ kind: bytecode-reject
@@ -379,7 +428,7 @@ athena-conformance --coverage
 | `pass` | Every expectation matched |
 | `fail` | At least one expectation did not match; the report shows each difference |
 | `ignored` | The test declares `ignore`, is a `fragment` run outside of parse-only mode, or is outside its `since` / `until` range |
-| `error` | The test itself is malformed (unknown directive, missing `kind` or `spec`, unreadable expected file) |
+| `error` | The test itself is malformed (unknown, misplaced, or repeated directive, invalid value, missing `kind` or `spec`, missing sibling or companion file) |
 
 The runner exits with code 0 only if no test fails or errors. A run reports the totals per folder and per specification reference.
 
@@ -507,7 +556,7 @@ def main():
 ```
 //@ kind: run-trap
 //@ spec: SPEC 0.overflow
-//@ trap: IntegerOverflow @ 7
+//@ trap: IntegerOverflow @ 9
 //@ stdout: before
 
 def main():
@@ -547,10 +596,10 @@ expect-cancelled vote
 
 1. Directives use `//@ key: value`; inline diagnostics use `//~` (as in the Rust compiler's test suite). Both are ordinary comments to Athena and to `.athasm`.
 2. Only diagnostic **codes and positions** are checked, never messages. Messages are in English only.
-3. Every test must declare at least one `spec` reference; unknown directives fail the run.
+3. Every test must declare at least one `spec` reference; unknown directives fail the run. The header has one strict form, and each directive is allowed only where it has an effect, so that no check is silently skipped.
 4. Exact fuel, memory peaks, traces, and suspension points are checked only in `determinism/`, on both targets.
 5. Error recovery is required in v1: every independent error is reported, cascades never are.
 6. The conformance host `chost`, driven by host scripts, is the only host of the suite; Aegis engine tests live in the engine's repository.
-7. Multi-module tests are directories with a `conformance.toml`.
+7. Multi-module tests are directories with a `conformance.toml`, which follows the same rules as a header.
 8. Hand-written bundles use `.athasm` (`BYTECODE.md` Section 16), both for verifier tests and for testing the VM before the compiler exists; disassembly round trips are checked on every compiled bundle.
 9. Diagnostic code ranges are fixed per compiler phase; every code is defined in `DIAGNOSTICS.md`.

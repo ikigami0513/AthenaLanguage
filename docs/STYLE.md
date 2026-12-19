@@ -119,6 +119,7 @@ When a logical line exceeds 100 columns, the formatter breaks it with these rule
 - Line comments are written `// text`, with one space after `//` (added if missing). A comment line keeps the indentation of the code that follows it.
 - **Trailing comments:** at least two spaces separate the code from `//`. A trailing comment written further to the right keeps its column, as long as the line stays within the width, so that authors may align comments across lines; otherwise it is moved to two spaces after the code.
 - Doc comments are written `/// text`, one space after `///`, directly above the declaration and its decorators.
+- Comments that start with `//@` or `//~` (directives and annotations of `CONFORMANCE.md`) get no space after `//`: their text is kept exactly as written.
 - Block comments `/* ... */` are kept exactly as written, including their content and line breaks; only their indentation, when they start a line, is adjusted to the surrounding code.
 
 ---

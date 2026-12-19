@@ -9,7 +9,7 @@ Test files written against `SPEC.md` v1.10, `STDLIB.md` v1.4, `BYTECODE.md` 1.0,
 | `spec_examples/` | The 59 Athena examples of `SPEC.md`, one file each (`sNN_MM_<heading>.ath`, NN = SPEC section) |
 | `tutorial/` | The 19 code examples of the tutorial v1.5, one folder per chapter |
 | `lexical/`, `syntax/`, `bindings/`, `types/`, `control/`, `errors/`, `collections/`, `values/`, `enums/`, `modules/`, `generics/`, `closures/`, `classes/`, `readonly/`, `async/`, `host/`, `testing/` | 154 single-file `compile-fail` and `warn` tests: at least one per error code `E0xxx`–`E6xxx` and per warning `Wxxxx` |
-| `projects/` | 20 multi-module negative tests (private imports, packages, entry points, manifests, mocks, hot reload checks) and the `herbier` example project |
+| `projects/` | 16 multi-module negative tests (private imports, packages, entry points, manifests, mocks, hot reload checks), the `herbier` example project, and `herbier_tests`, which runs its tests |
 | `bytecode/` | 21 `bytecode-reject` tests (`E7xxx`) and 2 VM tests in `.athasm` that run without the compiler |
 
 Every code of `DIAGNOSTICS.md` (185 codes) has a test.
