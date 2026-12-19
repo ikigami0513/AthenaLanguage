@@ -5,5 +5,7 @@
 //! conformance host `chost` joins it at milestone 8.
 #![forbid(unsafe_code)]
 
+pub mod header;
+pub mod raw;
 pub mod spec_ref;
 pub mod value;

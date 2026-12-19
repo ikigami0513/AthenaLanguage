@@ -130,7 +130,7 @@ A test starts with a **header** of directive lines of the form `//@ key: value`.
 | `check-warnings` | `all` | warnings not compared | The reported warnings must be exactly the annotated ones (Section 5.2); `warn` tests always compare them |
 | `roundtrip` | `true` \| `false` | `false` | For `.athasm` tests: also check that `disasm` then `asm` gives back the same bytes |
 | `fragment` | `true` \| `false` | `false` | The example uses names it does not declare (extracted from the documents). Only `parse-only` mode applies until the test is completed; every other mode reports it as `ignored` |
-| `targets` | `native`, `wasm32` | both | Restrict the targets. The reason is given in an ordinary comment right after the header; the runner does not check it |
+| `targets` | `native` \| `wasm32` | both | Restrict the test to one target. The reason is given in an ordinary comment right after the header; the runner does not check it |
 | `ignore` | reason | — | The test is skipped and reported as ignored |
 
 Unknown directives are an error of the runner, so that typos never silently disable a check. So is a directive used in a kind, a file, or a folder that does not allow it (Section 4.2).

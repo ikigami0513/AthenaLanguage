@@ -65,16 +65,35 @@ Decisions taken when the milestone was planned:
   - Added during the ticket: `host` is not allowed in `test-pass` and `test-fail`, nor `host-script`, because these tests use mocks (Section 7.4). `release` and `check-warnings` are not allowed in `.athasm` files. An indented `//@`, or one in a file of a project, is an error. In a project, the line of `trap` is in the file of the entry module, and `suspend-points` is not allowed. The default of `command` depends on the kind. The reason of `targets` is a comment that the runner does not check.
   - The rules are in Sections 4.1, 4.2 (new; the former 4.2 is now 4.3), 6, 7.3, 7.4, 8, and 9. `CONFORMANCE.md` and `STYLE.md` stay at version 1.0. `STYLE.md` Section 6 now keeps `//@` and `//~` comments as written, which `athena fmt` would otherwise have broken.
 
-### T-0022 — Runner: test headers
-- **Status:** todo
+### T-0022 — Runner: raw test headers
+- **Status:** done
 - **Depends on:** T-0005, T-0021
-- **Scope:** Read the `//@` header of a file into raw directives (key, values, line), then build the typed `Directives`. The raw form is shared with `conformance.toml` (T-0007). Every error of a header is reported, with its line: unknown, malformed, repeated, or misplaced directive, invalid value, missing `kind` or `spec`.
+- **Scope:** Read the `//@` header of a file into raw directives (key, values, line), a form shared with `conformance.toml` (T-0007). Every error of form or position is reported, with its line: unknown, malformed, indented, or late directive.
 - **Done when:** unit tests cover every directive of `docs/CONFORMANCE.md` Section 4.1, each malformation, several errors in one header, `CR LF` line endings, and a byte order mark.
-- **Notes:**
+- **Notes:** the original ticket was split into T-0022, T-0025, and T-0026.
+  - A malformed or indented directive does not end the header. A late directive gives one error, and its key is not read.
+  - `RawDirective` keeps empty values; T-0026 rejects them, so that the rule is written once for headers and TOML.
+  - Misplaced directives: T-0022 checks the position in the text, T-0026 what depends on one key only (value, repetition, missing `kind` or `spec`), T-0023 what depends on the kind, the folder, the extension, or another directive.
+  - `targets` takes a single value, because naming both targets is the default (`docs/CONFORMANCE.md` Section 4.1).
+  - `read_header` takes decoded text; reading the file and invalid UTF-8 belong to T-0024. `stray_directives` is for the files of a project (T-0007).
+
+### T-0025 — Runner: remaining directive values
+- **Status:** todo
+- **Depends on:** T-0022
+- **Scope:** The typed values that T-0005 left out, in `value.rs` or a sibling module: fuel policy, target, host, capability changes, module paths, names of sibling files, booleans, exit codes (`0..=255`), and 64-bit integers.
+- **Done when:** unit tests cover every value and its malformed forms.
+- **Notes:** capabilities are a closed list, `std.reflect` and `std.reflect.private` (`docs/BYTECODE.md`, `required_capabilities`), so that a typo is an error.
+
+### T-0026 — Runner: typed directives
+- **Status:** todo
+- **Depends on:** T-0025
+- **Scope:** Build the typed `Directives` from raw directives, whether they come from a header or from `conformance.toml`. Every error is reported, with its line: invalid or empty value, repeated directive, missing `kind` or `spec`.
+- **Done when:** unit tests cover every directive, each error, and several errors in one test.
+- **Notes:** `Directives` has no default values and keeps the line of each key that is present, because T-0023 must tell `release: false` from no `release`. Defaults are applied in `TestCase`.
 
 ### T-0023 — Runner: consistency of a test
 - **Status:** todo
-- **Depends on:** T-0022
+- **Depends on:** T-0026
 - **Scope:** The `TestCase` model and the rules between directives (`docs/CONFORMANCE.md` Sections 4.2 and 9): kinds, folder, and file extension allowed for each directive, required directives, `host-script` without `host: conformance`, `since` later than `until`, `stdout` together with `stdout-file`, and the rules of `determinism/`.
 - **Done when:** unit tests cover every rule.
 - **Notes:**
