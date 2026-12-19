@@ -34,14 +34,41 @@ impl fmt::Display for ValueError {
 
 impl Error for ValueError {}
 
-/// Parses a decimal number written without a sign or a leading zero.
-pub(crate) fn parse_number(text: &str) -> Option<u32> {
+/// Parses a decimal number written without a sign or a leading zero, in the
+/// range of the integer type `T`.
+pub(crate) fn parse_number<T: FromStr>(text: &str) -> Option<T> {
     let digits = text.bytes().all(|byte| byte.is_ascii_digit());
     let leading_zero = text.len() > 1 && text.starts_with('0');
     if digits && !leading_zero {
         text.parse().ok()
     } else {
         None
+    }
+}
+
+/// Parses the value of a directive that takes a 64-bit integer, such as `fuel`.
+pub fn parse_integer(text: &str) -> Result<u64, ValueError> {
+    parse_number(text).ok_or_else(|| ValueError::new("an unsigned 64-bit integer", text))
+}
+
+/// Parses the value of an `exit` directive.
+pub fn parse_exit_code(text: &str) -> Result<u8, ValueError> {
+    parse_number(text).ok_or_else(|| ValueError::new("an exit code from 0 to 255", text))
+}
+
+/// Parses a line number, as in `suspend-points`.
+pub fn parse_line(text: &str) -> Result<u32, ValueError> {
+    parse_number(text)
+        .filter(|line| *line > 0)
+        .ok_or_else(|| ValueError::new("a line number starting at 1", text))
+}
+
+/// Parses the value of a directive that is on or off, such as `release`.
+pub fn parse_bool(text: &str) -> Result<bool, ValueError> {
+    match text {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        _ => Err(ValueError::new("`true` or `false`", text)),
     }
 }
 
@@ -224,12 +251,10 @@ impl FromStr for ExpectedTrap {
         let (kind, line) = text
             .split_once('@')
             .ok_or_else(|| ValueError::new("a trap written `Kind @ line`", text))?;
-        let kind = kind.trim().parse()?;
-        let line = line.trim();
-        let line = parse_number(line)
-            .filter(|line| *line > 0)
-            .ok_or_else(|| ValueError::new("a line number starting at 1", line))?;
-        Ok(Self { kind, line })
+        Ok(Self {
+            kind: kind.trim().parse()?,
+            line: parse_line(line.trim())?,
+        })
     }
 }
 
@@ -263,6 +288,56 @@ mod tests {
     fn assert_rejected<T: FromStr>(texts: &[&str]) {
         for text in texts {
             assert!(text.parse::<T>().is_err(), "`{text}` should be rejected");
+        }
+    }
+
+    #[test]
+    fn integers_are_unsigned_and_decimal() {
+        assert_eq!(parse_integer("0"), Ok(0));
+        assert_eq!(parse_integer("18446744073709551615"), Ok(u64::MAX));
+        for text in [
+            "",
+            "18446744073709551616",
+            "-1",
+            "+1",
+            "007",
+            "1_000",
+            "0x10",
+            "1.0",
+            " 1",
+            "1 ",
+        ] {
+            assert!(parse_integer(text).is_err(), "`{text}` should be rejected");
+        }
+    }
+
+    #[test]
+    fn exit_codes_fit_in_a_byte() {
+        assert_eq!(parse_exit_code("0"), Ok(0));
+        assert_eq!(parse_exit_code("255"), Ok(255));
+        for text in ["", "256", "-1", "01", "2 "] {
+            assert!(
+                parse_exit_code(text).is_err(),
+                "`{text}` should be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn line_numbers_start_at_1() {
+        assert_eq!(parse_line("1"), Ok(1));
+        assert_eq!(parse_line("4294967295"), Ok(u32::MAX));
+        for text in ["", "0", "-1", "01", "4294967296", " 1"] {
+            assert!(parse_line(text).is_err(), "`{text}` should be rejected");
+        }
+    }
+
+    #[test]
+    fn booleans_are_true_or_false() {
+        assert_eq!(parse_bool("true"), Ok(true));
+        assert_eq!(parse_bool("false"), Ok(false));
+        for text in ["", "True", "1", "yes", "true "] {
+            assert!(parse_bool(text).is_err(), "`{text}` should be rejected");
         }
     }
 

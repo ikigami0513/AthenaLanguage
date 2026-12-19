@@ -78,25 +78,29 @@ Decisions taken when the milestone was planned:
   - `read_header` takes decoded text; reading the file and invalid UTF-8 belong to T-0024. `stray_directives` is for the files of a project (T-0007).
 
 ### T-0025 — Runner: remaining directive values
-- **Status:** todo
+- **Status:** done
 - **Depends on:** T-0022
-- **Scope:** The typed values that T-0005 left out, in `value.rs` or a sibling module: fuel policy, target, host, capability changes, module paths, names of sibling files, booleans, exit codes (`0..=255`), and 64-bit integers.
+- **Scope:** The typed values that T-0005 left out, in `value.rs` or a sibling module: fuel policy, target, host, capability changes, module paths, names of sibling files, booleans, exit codes (`0..=255`), line numbers, and 64-bit integers.
 - **Done when:** unit tests cover every value and its malformed forms.
-- **Notes:** capabilities are a closed list, `std.reflect` and `std.reflect.private` (`docs/BYTECODE.md`, `required_capabilities`), so that a typo is an error.
+- **Notes:**
+  - Capabilities are a closed list, `std.reflect` and `std.reflect.private` (`docs/BYTECODE.md`, `required_capabilities`), so that a typo is an error.
+  - Integers are unsigned 64-bit numbers in plain decimal; `docs/CONFORMANCE.md` Section 4.1 now says so.
+  - Numbers and booleans are read by functions of `value.rs`, because the standard `FromStr` accepts `+7` and `007`; the other types are in `options.rs`.
+  - `ModulePath` checks the form only: keywords are accepted. `SiblingFile` also rejects `\` and `:`, so that a test means the same on every platform.
 
 ### T-0026 — Runner: typed directives
 - **Status:** todo
 - **Depends on:** T-0025
 - **Scope:** Build the typed `Directives` from raw directives, whether they come from a header or from `conformance.toml`. Every error is reported, with its line: invalid or empty value, repeated directive, missing `kind` or `spec`.
 - **Done when:** unit tests cover every directive, each error, and several errors in one test.
-- **Notes:** `Directives` has no default values and keeps the line of each key that is present, because T-0023 must tell `release: false` from no `release`. Defaults are applied in `TestCase`.
+- **Notes:** `Directives` has no default values and keeps the line of each key that is present, because T-0023 must tell `release: false` from no `release`. Defaults are applied in `TestCase`. The ascending order of `suspend-points` is checked here, because it depends on one key only.
 
 ### T-0023 — Runner: consistency of a test
 - **Status:** todo
 - **Depends on:** T-0026
 - **Scope:** The `TestCase` model and the rules between directives (`docs/CONFORMANCE.md` Sections 4.2 and 9): kinds, folder, and file extension allowed for each directive, required directives, `host-script` without `host: conformance`, `since` later than `until`, `stdout` together with `stdout-file`, and the rules of `determinism/`.
 - **Done when:** unit tests cover every rule.
-- **Notes:**
+- **Notes:** to decide in the plan: `docs/CONFORMANCE.md` does not say whether `capabilities: std.reflect` replaces the standalone set or is added to it. The standalone set already has both capabilities, so adding one would have no effect.
 
 ### T-0024 — Runner: test discovery
 - **Status:** todo

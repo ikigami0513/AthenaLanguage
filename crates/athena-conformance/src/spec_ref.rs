@@ -68,7 +68,7 @@ fn parse_document_ref(document: &str, path: &str) -> Option<SpecRef> {
     // number is made of words only (`std.json`, `conventions.failure-model`).
     let numbers = path
         .iter()
-        .take_while(|part| parse_number(part).is_some())
+        .take_while(|part| parse_number::<u32>(part).is_some())
         .count();
     let words = &path[numbers..];
     if !words.iter().all(|word| is_word(word)) || (numbers > 0 && words.len() > 1) {

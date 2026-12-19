@@ -98,6 +98,7 @@ A test starts with a **header** of directive lines of the form `//@ key: value`.
 - **Position:** the header starts at the first line of the file and ends at the first line that is not a directive. No blank line or other comment may interrupt it. Any later line whose first characters, after optional spaces or tabs, are `//@` is an error of the runner, even inside a string or a block comment. The same holds for an indented directive in the header.
 - **Form:** `//@`, one space, the key, a colon, one space, and the value. The colon and its space may end the line only when the value is empty.
 - **Values:** the value of `stdout` and `stderr` is the rest of the line, kept exactly as written, trailing spaces included. An empty value expects an empty line. Spaces around any other value are ignored, and an empty value is an error.
+- **Integers:** they are written in decimal, without a sign, a leading zero, or a digit separator. `exit` is in `0..=255`; every other integer is an unsigned 64-bit number.
 - **Repetition:** only `stdout` and `stderr` may be repeated.
 - **Encoding:** as in any source file, a byte order mark at the start is ignored, and lines end with `LF` or `CR LF` (`EBNF.md` Section 1.1).
 
